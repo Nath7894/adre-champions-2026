@@ -1,115 +1,1801 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ADRE Champions 2026 | The Knowledge Arena</title><style>
-:root{--navy:#071426;--panel:#10233b;--gold:#e9bd62;--muted:#9db0c7;--white:#f5f7fb;--line:#28415d}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#183657 0,#071426 55%);color:var(--white);font:15px/1.55 Inter,system-ui,Arial}header{padding:18px max(5vw,20px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18;position:sticky;top:0;background:#071426eF;backdrop-filter:blur(12px);z-index:3}.brand{font-weight:900;letter-spacing:.08em}.brand span{color:var(--gold)}nav{display:flex;gap:18px;flex-wrap:wrap}a{color:var(--muted);text-decoration:none}a:hover{color:var(--gold)}main{max-width:1120px;margin:auto;padding:34px 20px 80px}.hero{padding:54px 0 34px;text-align:center}.eyebrow{color:var(--gold);letter-spacing:.25em;font-size:11px;font-weight:800}.hero h1{font-size:clamp(36px,7vw,68px);line-height:1.02;margin:14px 0}.hero p{color:var(--muted);max-width:650px;margin:16px auto}.gold{color:var(--gold)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:30px 0}.stat,.panel{background:linear-gradient(145deg,#122b47,#0c1d32);border:1px solid var(--line);border-radius:18px;padding:20px}.stat b{display:block;font-size:25px;color:var(--gold)}.stat small{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.panel h2{margin:0 0 14px;font-size:21px}.muted{color:var(--muted)}label{display:block;font-size:12px;color:#bdc9d8;margin:12px 0 5px}input,select{width:100%;padding:13px 14px;border-radius:10px;border:1px solid #34506e;background:#07182b;color:white;font:inherit;outline:none}input:focus,select:focus{border-color:var(--gold)}button{border:0;border-radius:10px;padding:12px 17px;background:var(--gold);color:#171b21;font-weight:800;cursor:pointer;margin-top:14px}button.secondary{background:#1d3855;color:#fff;border:1px solid #42607f}button:disabled{opacity:.5;cursor:not-allowed}.wide{width:100%}.pill{display:inline-block;border:1px solid #45617c;border-radius:99px;padding:5px 10px;color:var(--gold);font-size:11px}.hidden{display:none!important}.qr{width:min(100%,270px);display:block;margin:12px auto;border-radius:12px;background:white;padding:8px}.notice{padding:12px;border-radius:10px;background:#182f48;color:#dce6f2;margin-top:12px}.list{display:grid;gap:8px}.rowitem{display:flex;justify-content:space-between;gap:10px;padding:10px;border-bottom:1px solid var(--line)}.question{padding:16px 0;border-bottom:1px solid var(--line)}.question p{margin:0 0 10px}.option{display:block;padding:8px;margin:5px 0;border:1px solid #29445f;border-radius:9px}.option input{width:auto;margin-right:8px}.timer{font-size:22px;color:var(--gold);font-weight:900}.medal{color:var(--gold);font-weight:800}footer{text-align:center;color:#7f94ad;border-top:1px solid #ffffff18;padding:28px} @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}header{align-items:flex-start;gap:10px;flex-direction:column}.hero{padding-top:35px}}
-</style><style>
-:root{--navy:#fbf9f4;--panel:#fff;--gold:#b58a3a;--muted:#746b5c;--white:#29251f;--line:#e9dfcb}
-body{background:linear-gradient(145deg,#fffdf8,#f4efe4 55%,#fff);color:#29251f}
-header{background:#fffdf8ed;border-bottom:1px solid #e9dfcb;box-shadow:0 5px 24px #7b612015}
-.brand{color:#29251f}.brand span,.gold,.eyebrow,.stat b,.timer,.medal{color:#a77b2b}
-a{color:#75684f}a:hover{color:#a77b2b}.stat,.panel{background:linear-gradient(145deg,#fff,#faf6ed);border:1px solid #e8dcc3;box-shadow:0 10px 28px #715a1a0c}
-input,select,textarea{background:#fff;color:#29251f;border:1px solid #ded2bb}label{color:#655b4c}.option{border-color:#e6dccb}.option input{accent-color:#ad853b}
-button{background:linear-gradient(135deg,#d8b66e,#b78a39);color:#241d10;box-shadow:0 5px 14px #a77b2b20}
-button.secondary{background:#fff;color:#765a26;border:1px solid #d7c49f;box-shadow:none}.notice{background:#f6f0e3;color:#51452f;border:1px solid #eadfc9}.pill{border-color:#d6c49f;color:#916a25}
-#admin,#candidate,#leaderboards{display:none}
-#admin{position:fixed!important;inset:76px 0 0!important;z-index:10;overflow-y:auto;margin:0!important;border-radius:0!important;max-width:none;padding:24px max(5vw,20px) 60px;background:#fffdf8;border:0;border-top:1px solid #e9dfcb}
-#adminPageBack{display:inline-flex;align-items:center;gap:8px;margin:0 0 18px;border-radius:999px}
-body.admin-page{overflow:hidden}
-#profileAdmin{cursor:pointer;position:relative;z-index:15;min-width:42px;min-height:42px;font-size:22px}
-#admin .panel{box-shadow:0 10px 28px #715a1a0c}
-#welcomeScreen{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 25%,#fff9e9,#f1e7d1 72%);transition:opacity .6s,transform .6s}
-#welcomeScreen .welcome-card{max-width:760px;width:100%;text-align:center;padding:clamp(30px,7vw,70px) 24px;border:1px solid #ddc99f;border-radius:28px;background:#fffdf8;box-shadow:0 28px 90px #76571c1c}
-#welcomeScreen .welcome-kicker{letter-spacing:.28em;font-size:11px;font-weight:900;color:#a77b2b}
-#welcomeScreen h1{font-size:clamp(35px,8vw,68px);line-height:1.05;margin:18px 0;color:#302719}
-#welcomeScreen p{color:#786c58;max-width:540px;margin:0 auto 24px}
-#welcomeScreen .crest{width:120px;height:120px;border:2px solid #d7bf8c;border-radius:50%;overflow:hidden;display:grid;place-items:center;margin:0 auto 22px;box-shadow:0 10px 26px #76571c22;background:#0a1628}
-#welcomeScreen .crest img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.03)}
-#welcomeScreen.leaving{opacity:0;transform:scale(1.025);pointer-events:none}
-#profileAdmin{border:1px solid #d9c79f;border-radius:50%;width:42px;height:42px;padding:0;margin:0;background:#fff;display:grid;place-items:center;color:#8e692c;font-size:20px;box-shadow:none}
-#pageNav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 18px}
-#pageNav button,#entryNext{border-radius:999px;padding:13px 25px}
-@media(max-width:760px){header{flex-direction:row;align-items:center}}
-</style></head><body><header><div class="brand">ADRE <span>CHAMPIONS</span> 2026</div><button id="profileAdmin" aria-label="Admin profile" title="Admin Control Room" onclick="openAdmin()">♙</button></header><div id="welcomeScreen"><div class="welcome-card"><div class="crest"><img src="logo.png" alt="Axom ExamNest Logo" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='logo.jpg'}"></div><div class="welcome-kicker">ADRE CHAMPIONS 2026</div><h1>Welcome to the<br><span style="color:#ad8238">Championship Arena</span></h1><p>Step into the arena of knowledge. Register, compete and rise on the leaderboard.</p><button onclick="enterArena()">NEXT&nbsp; →</button></div></div><main><section class="hero"><div class="eyebrow">THE KNOWLEDGE ARENA</div><h1>RISE TO THE <span class="gold">CHALLENGE.</span></h1><p>A competitive mock examination platform for ADRE aspirants. One paper. 70 questions. 60 minutes. Your preparation, your performance.</p><span class="pill">ADRE 2026 • GRADE III & IV PRACTICE</span></section><section class="stats"><div class="stat"><b>70</b><small>Questions</small></div><div class="stat"><b>70</b><small>Total Marks</small></div><div class="stat"><b>60 min</b><small>Duration</small></div><div class="stat"><b>₹10</b><small>Entry Fee</small></div></section>
-<div class="grid"><section class="panel" id="register"><h2>Candidate Registration</h2><p class="muted">Register once and keep your access token safe on this device.</p><label>Full name</label><input id="name" maxlength="70" placeholder="Enter your full name"><label>10-digit mobile number</label><input id="mobile" inputmode="numeric" maxlength="10" placeholder="Mobile number"><label>Referred by (optional)</label><select id="referral"><option value="">No referral</option></select><button class="wide" onclick="registerCandidate()">Create Candidate Account</button><div id="regmsg" class="notice hidden"></div></section>
-<section class="panel" id="payment"><h2>Entry Payment</h2><p class="muted">Scan the official QR and pay ₹10. Then tap “I HAVE PAID ₹10”. Exam access opens only after admin verification.</p><img class="qr" src="payment-qr-poster.webp" alt="Championship payment QR" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='qr.png'}"><button class="wide" id="paidButton" onclick="submitPayment()">I HAVE PAID ₹10</button><div id="paymsg" class="notice hidden"></div></section></div><div id="entryNav" style="text-align:center"><button id="entryNext" onclick="showDashboard()">NEXT&nbsp; →</button></div><div id="dashboardNav" class="hidden"><div id="pageNav"><button class="secondary" onclick="showEntry()">← Back</button><span class="pill">CANDIDATE ARENA</span></div></div><section class="panel" style="margin-top:18px" id="candidate"><h2>Candidate Exam Portal</h2><p class="muted">Your registration session is stored on this device.</p><div id="candstatus" class="notice">Register first to access your candidate dashboard.</div>
-<div class="panel" id="studentAttendance" style="margin:14px 0;border-color:#8a713d">
- <div class="rowitem"><div><b>Today's Attendance</b><br><small class="muted">Mark yourself present for today.</small></div><span class="pill" id="studentAttendanceStatus">ABSENT</span></div>
- <button id="studentAttendanceButton" class="wide" onclick="markMyAttendance()">Mark Present</button>
- <div id="studentAttendanceMsg" class="notice hidden"></div>
-</div><button id="startbtn" onclick="startExam()" class="hidden">Start / Resume Exam</button><div id="examarea" class="hidden"><div class="rowitem"><b>ADRE CHAMPIONS 2026</b><span class="timer" id="timer">60:00</span></div><div id="questions"></div><button onclick="submitExam()" class="wide">Submit Examination</button></div></section>
-<section class="grid" id="leaderboards" style="margin-top:18px"><div class="panel"><h2>Exam Results</h2><p class="muted">Candidate scores and answer analysis are private and visible only to the authorised admin.</p><div class="notice">Results are available inside the Admin Control Room.</div></div><div class="panel"><h2>Referral Champions</h2><p class="muted">One star for each verified referral.</p><div id="referrals" class="list">Loading…</div></div></section>
-<section class="panel" id="admin" style="margin-top:18px"><button id="adminPageBack" class="secondary" onclick="closeAdminPage()">← Back to Arena</button><h2>Admin Control Room</h2><p class="muted">Admin sign-in is restricted to the authorised administrator account.</p><div id="adminlogin"><label>Admin email</label><input id="adminemail" type="email" value="priyunath000@gmail.com"><label>Password</label><input id="adminpass" type="password" placeholder="Your private admin password"><button onclick="adminLogin()">Secure Admin Login</button></div><div id="adminarea" class="hidden"><div class="rowitem"><b>Candidate & Payment Management</b><button class="secondary" onclick="loadAdmin()">Refresh</button></div><div id="adminstats" class="muted"></div><div id="admincandidates"></div>
-<section class="panel" id="attendancePanel" style="margin:18px 0;border-color:#8a713d">
- <div class="rowitem"><div><b>Private Daily Attendance</b><br><small class="muted">Admin-only · Student self-marking + admin control</small></div><span class="pill">PRIVATE</span></div>
- <label>Attendance date (India)</label><input id="attendanceDate" type="date" onchange="loadAttendance()" style="max-width:230px">
- <div class="stats" style="margin:14px 0">
-  <div class="stat"><b id="attPresent">0</b><small>Present</small></div>
-  <div class="stat"><b id="attAbsent">0</b><small>Absent</small></div>
-  <div class="stat"><b id="attTotal">0</b><small>Registered candidates</small></div>
-  <div class="stat"><b id="attUnmarked">0</b><small>Not marked</small></div>
- </div>
- <div id="attendanceRows" class="list"><div class="muted">Loading attendance…</div></div>
- <button id="deleteTodayAttendance" class="secondary" onclick="deleteTodayAttendance()">Delete Today's Attendance</button>
- <div id="attendanceMsg" class="notice hidden"></div>
-</section>
-<section class="panel" id="privateResultsPanel" style="margin:18px 0;border-color:#8a713d">
- <div class="rowitem"><div><b>Private Exam Results & Analysis</b><br><small class="muted">Admin-only · Scores, marks and question-wise answers</small></div><button class="secondary" onclick="loadPrivateResults()">View Results</button></div>
- <div id="privateResultsSummary" class="muted">Tap View Results to load candidate performance.</div>
- <div id="privateResultsRows" class="list"></div>
-</section>
-<div class="rowitem"><b>Publish Results</b><button class="secondary" onclick="publish(true)">Publish</button><button class="secondary" onclick="publish(false)">Unpublish</button></div><label>New ADRE mock paper · 70 questions · 60 minutes · +1 / −0.25</label><textarea id="paperjson" rows="5" style="width:100%;background:#07182b;color:white;border:1px solid #34506e;border-radius:10px;padding:12px" placeholder='[ {"section":"GK","question_en":"...","options":["A","B","C","D"],"correct_option":0} ]'></textarea><button class="secondary" onclick="uploadPaper()">Upload / Replace 70 Questions</button><button class="secondary" onclick="adminLogout()">Log out</button></div><div id="adminmsg" class="notice hidden"></div></section>
-<div class="notice">Scoring: +1 correct, −0.25 wrong, 0 unanswered. Maximum two attempts. The server enforces the 60-minute timer and calculates scores. Browser fullscreen or screenshot prevention cannot be guaranteed.</div></main><footer>ADRE CHAMPIONS 2026 · THE KNOWLEDGE ARENA<br><span class="muted">An independent practice competition platform.</span></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const SUPABASE_URL='https://yhbqykgxsbygxvdgjqct.supabase.co'; const SUPABASE_KEY='sb_publishable_uDyebHelI3Hv-s8RES5Csg_wih4PrHG'; const API=SUPABASE_URL+'/functions/v1/championship-api'; const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); let attempt=null,questions=[],timerInterval=null,candidatePoll=null,adminPoll=null;
-const $=id=>document.getElementById(id); const token=()=>localStorage.getItem('adre_candidate_token'); const show=(id,msg)=>{$(id).textContent=msg;$(id).classList.remove('hidden')};
-async function api(action,data={}){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY},body:JSON.stringify({action,...data})});const j=await r.json();if(!r.ok)throw Error(j.error||'Request failed');return j}
-async function loadReferrals(){try{const r=await api('referrals');$('referral').innerHTML='<option value="">No referral</option>'+r.candidates.map(x=>`<option value="${x.candidate_id}">${esc(x.full_name)}</option>`).join('');const lb=r.leaderboard||[];$('referrals').innerHTML=lb.map((x,i)=>`<div class="rowitem"><span>${i<3?['🥇','🥈','🥉'][i]:i+1+'.'} ${esc(x.full_name)}</span><b class="gold">★ ${x.stars}</b></div>`).join('')||'No referrals yet.'}catch(e){$('referrals').textContent=e.message}}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function registerCandidate(){try{const r=await api('register',{full_name:$('name').value,mobile:$('mobile').value,referral_id:$('referral').value||null});localStorage.setItem('adre_candidate_token',r.access_token);show('regmsg','Registration successful. Your candidate session is saved on this device.');await refreshCandidate()}catch(e){show('regmsg',e.message)}}
-async function refreshCandidate(){if(!token())return;try{const r=await api('status',{access_token:token()});const c=r.candidate;$('candstatus').textContent=`Welcome ${c.full_name} · Payment: ${c.payment_status} · Attempts used: ${c.attempts_used}/2`;if(c.payment_status==='verified'&&c.attempts_used<2)$('startbtn').classList.remove('hidden');renderStudentAttendance(c.attendance_status)}catch(e){$('candstatus').textContent=e.message}}
-function renderStudentAttendance(status){const present=status==='present';$('studentAttendanceStatus').textContent=present?'PRESENT':'ABSENT';$('studentAttendanceStatus').style.color=present?'#55d68b':'#f2b5a7';$('studentAttendanceButton').textContent=present?'✓ PRESENT — MARKED':'Mark Present';$('studentAttendanceButton').disabled=present;$('studentAttendanceButton').classList.toggle('secondary',present)}
-async function markMyAttendance(){try{$('studentAttendanceButton').disabled=true;const r=await api('candidate_mark_attendance',{access_token:token()});renderStudentAttendance(r.status);show('studentAttendanceMsg',r.message)}catch(e){$('studentAttendanceButton').disabled=false;show('studentAttendanceMsg',e.message)}}
-async function submitPayment(){try{$('paidButton').disabled=true;await api('payment',{access_token:token()});show('paymsg','Your ₹10 payment confirmation has been submitted. Admin will verify it.');$('paidButton').textContent='PAYMENT CONFIRMATION SUBMITTED'}catch(e){show('paymsg',e.message);$('paidButton').disabled=false}}
-async function startExam(){try{const r=await api('start_exam',{access_token:token()});attempt=r.attempt;questions=r.questions;$('examarea').classList.remove('hidden');$('startbtn').classList.add('hidden');renderQuestions();runTimer()}catch(e){$('candstatus').textContent=e.message}}
-function renderQuestions(){$('questions').innerHTML=questions.map((q,i)=>`<div class="question"><p><b>Q${q.question_no}.</b> ${esc(q.question_en)} ${q.question_as?`<br><span class="muted">${esc(q.question_as)}</span>`:''} <small class="muted">${esc(q.section)}</small></p>${(q.options||[]).map((o,k)=>`<label class="option"><input type="radio" name="q${q.id}" value="${k}"> ${'ABCD'[k]}. ${esc(o)}</label>`).join('')}</div>`).join('')}
-function runTimer(){const end=new Date(attempt.ends_at).getTime();const tick=()=>{let s=Math.max(0,Math.floor((end-Date.now())/1000));$('timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');if(s===0){clearInterval(timerInterval);submitExam()}};tick();timerInterval=setInterval(tick,1000)}
-async function submitExam(){if(!attempt)return;clearInterval(timerInterval);const answers={};questions.forEach(q=>{const v=document.querySelector('input[name="q'+q.id+'"]:checked');if(v)answers[q.id]=Number(v.value)});try{const r=await api('submit_exam',{access_token:token(),attempt_id:attempt.id,answers});$('examarea').classList.add('hidden');$('candstatus').textContent=r.message;attempt=null;await refreshCandidate()}catch(e){show('candstatus',e.message)}}
-async function adminLogin(){try{const {data,error}=await sb.auth.signInWithPassword({email:$('adminemail').value,password:$('adminpass').value});if(error)throw error;const {data:{session}}=await sb.auth.getSession();$('adminlogin').classList.add('hidden');$('adminarea').classList.remove('hidden');const [r]=await Promise.all([apiAdmin('admin_dashboard',{},session.access_token),loadAttendance()]);renderAdmin(r)}catch(e){show('adminmsg',e.message)}}
-async function apiAdmin(action,data={},jwt){const {data:{session}}=await sb.auth.getSession();const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+(jwt||session?.access_token||'')},body:JSON.stringify({action,...data})});const j=await r.json();if(!r.ok)throw Error(j.error||'Admin action failed');return j}
-function renderAdmin(r){$('adminstats').textContent=`${r.candidates.length} candidates · ${r.attempts.length} attempts · Results ${r.settings.results_published?'published':'hidden'}`;$('admincandidates').innerHTML=r.candidates.map(c=>`<div class="rowitem"><div><b>${esc(c.full_name)}</b><br><small>${esc(c.mobile)} · ${esc(c.payment_status)}</small></div>${c.payment_status==='submitted'?`<span><button onclick="verify('${c.id}',true)">Approve</button><button class="secondary" onclick="verify('${c.id}',false)">Reject</button></span>`:''}</div>`).join('')}
-async function loadPrivateResults(){try{
- $('privateResultsSummary').textContent='Loading private results…';
- const r=await apiAdmin('admin_result_analysis');
- const reports=(r.reports||[]).slice().sort((a,b)=>Number(b.score)-Number(a.score));
- $('privateResultsSummary').textContent=reports.length+' submitted exam attempt(s). Highest score: '+(reports.length?reports[0].score:'—');
- $('privateResultsRows').innerHTML=reports.map((x,i)=>{
-  const questions=(x.questions||[]).map(q=>'<div class="rowitem"><div><b>Q'+esc(String(q.question_no))+'. '+esc(q.question_en||'')+'</b><br><small class="muted">Your answer: '+esc(q.selected_text||'Not answered')+' · Correct: '+esc(q.correct_text||'')+' · '+esc(q.status)+'</small></div></div>').join('');
-  return '<details class="panel" style="margin:10px 0"><summary><b>'+(i+1)+'. '+esc(x.full_name)+'</b> — '+esc(String(x.score))+' marks<br><small class="muted">Attempt '+esc(String(x.attempt_number))+' · Correct '+esc(String(x.correct_count))+' · Wrong '+esc(String(x.wrong_count))+' · Unanswered '+esc(String(x.unanswered_count))+'</small></summary><div style="margin-top:12px">'+questions+'</div></details>';
- }).join('')||'<div class="muted">No submitted exam results yet.</div>';
- }catch(e){$('privateResultsSummary').textContent=e.message}}
-async function loadAdmin(){try{const [r]=await Promise.all([apiAdmin('admin_dashboard'),loadAttendance()]);renderAdmin(r)}catch(e){show('adminmsg',e.message)}} async function verify(id,approve){try{await apiAdmin('admin_verify_payment',{candidate_id:id,approve});await loadAdmin()}catch(e){show('adminmsg',e.message)}} async function publish(publish){try{await apiAdmin('admin_publish_results',{publish});await loadAdmin();await loadLeaderboards()}catch(e){show('adminmsg',e.message)}} async function uploadPaper(){try{const questions=JSON.parse($('paperjson').value);const r=await apiAdmin('admin_upload_questions',{questions});show('adminmsg',`Uploaded ${r.count} questions.`)}catch(e){show('adminmsg',e.message)}} async function adminLogout(){await sb.auth.signOut();$('adminarea').classList.add('hidden');$('adminlogin').classList.remove('hidden')}
-function indiaToday(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const o=Object.fromEntries(p.map(x=>[x.type,x.value]));return o.year+'-'+o.month+'-'+o.day}
-async function loadAttendance(){try{
- const today=indiaToday();const input=$('attendanceDate');if(!input.value)input.value=today;input.max=today;
- const date=input.value||today;const r=await apiAdmin('admin_attendance_dashboard',{date});
- const map=new Map(r.records.map(x=>[x.candidate_id,x]));const editable=date===today;
- $('attPresent').textContent=r.counts.present;$('attAbsent').textContent=r.counts.absent;$('attTotal').textContent=r.candidates.length;$('attUnmarked').textContent=r.counts.absent;
- $('deleteTodayAttendance').classList.toggle('hidden',!editable);
- $('attendanceRows').innerHTML=r.candidates.map(c=>{const a=map.get(c.id);const status=a?.status||'absent';const badge=status==='present'?'🟢 Present':'🔴 Absent';const source=a?.marked_by==='candidate'?'Student marked':a?.marked_by==='admin'?'Admin marked':'';return '<div class="rowitem"><div><b>'+esc(c.full_name)+'</b><br><small class="muted">'+esc(c.mobile)+' · '+badge+(source?' · '+source:'')+'</small></div>'+(editable?'<span><button onclick="setAttendance(\''+c.id+'\',\'present\')">Present</button><button class="secondary" onclick="setAttendance(\''+c.id+'\',\'absent\')">Absent</button></span>':'')+'</div>'}).join('')||'<div class="muted">No registered candidates.</div>';
- $('attendanceMsg').classList.add('hidden');
- }catch(e){show('attendanceMsg',e.message)}}
-async function setAttendance(candidateId,status){try{await apiAdmin('admin_attendance_set',{candidate_id:candidateId,status,date:indiaToday()});await loadAttendance()}catch(e){show('attendanceMsg',e.message)}}
-async function deleteTodayAttendance(){if(!confirm('Delete all attendance records for today? Past dates will remain safe.'))return;try{await apiAdmin('admin_attendance_delete_today',{date:indiaToday()});show('attendanceMsg','Today’s attendance has been deleted. Previous dates are unchanged.');await loadAttendance()}catch(e){show('attendanceMsg',e.message)}}
-async function loadLeaderboards(){try{const r=await fetch(SUPABASE_URL+'/rest/v1/performance_leaderboard?select=candidate_id,full_name,best_score&order=best_score.desc',{headers:{apikey:SUPABASE_KEY}}).then(x=>x.json());$('performance').innerHTML=r.map((x,i)=>`<div class="rowitem"><span>${i<3?['🥇','🥈','🥉'][i]:i+1+'.'} ${esc(x.full_name)}</span><span class="medal">${i<3?'CHAMPION':''}</span></div>`).join('')||'Results not yet published.'}catch(e){$('performance').textContent='Results not yet published.'}}
-let arenaStep='welcome';
-function enterArena(){const w=$('welcomeScreen');w.classList.add('leaving');setTimeout(()=>w.style.display='none',600);arenaStep='entry';$('candidate').style.display='none';$('leaderboards').style.display='none';$('admin').style.display='none';$('entryNav').style.display='block';$('dashboardNav').classList.add('hidden');window.scrollTo({top:0,behavior:'smooth'})}
-function showDashboard(){arenaStep='dashboard';$('entryNav').style.display='none';$('dashboardNav').classList.remove('hidden');$('candidate').style.display='block';$('leaderboards').style.display='grid';$('admin').style.display='none';window.scrollTo({top:0,behavior:'smooth'});if(token())refreshCandidate()}
-function showEntry(){arenaStep='entry';$('candidate').style.display='none';$('leaderboards').style.display='none';$('admin').style.display='none';$('entryNav').style.display='block';$('dashboardNav').classList.add('hidden');window.scrollTo({top:0,behavior:'smooth'})}
-function openAdmin(){arenaStep='admin';$('welcomeScreen').style.display='none';$('candidate').style.display='none';$('leaderboards').style.display='none';$('entryNav').style.display='none';$('dashboardNav').classList.add('hidden');$('admin').style.display='block';document.body.classList.add('admin-page');window.scrollTo({top:0,behavior:'instant'});if(!$('adminarea').classList.contains('hidden'))loadAdmin()}
-function closeAdminPage(){document.body.classList.remove('admin-page');$('admin').style.display='none';arenaStep='dashboard';$('entryNav').style.display='none';$('dashboardNav').classList.remove('hidden');$('candidate').style.display='block';$('leaderboards').style.display='grid';window.scrollTo({top:0,behavior:'smooth'})}
-function startBackgroundRefresh(){
- if(candidatePoll===null)candidatePoll=setInterval(()=>{if(document.visibilityState==='visible'&&token()&&!attempt)refreshCandidate()},45000);
- if(adminPoll===null)adminPoll=setInterval(()=>{if(document.visibilityState==='visible'&&!$('adminarea').classList.contains('hidden'))loadAdmin()},45000);
-}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(token()&&!attempt)refreshCandidate();if(!$('adminarea').classList.contains('hidden'))loadAdmin()}});
-loadReferrals();refreshCandidate();startBackgroundRefresh();
-</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ADRE Champions 2026 | The Knowledge Arena</title>
+  <style>
+    /* =========================================================
+       ROYAL BLACK, GOLD & IVORY THEME (MATCHING REFERENCE UI)
+       ========================================================= */
+    :root {
+      --dark: #141414;
+      --dark-card: #1d1d1d;
+      --dark-border: #2c2a25;
+      --ivory: #f6f3ec;
+      --white: #ffffff;
+      --gold: #d4a94e;
+      --gold-deep: #b8892f;
+      --gold-soft: #f5ebd4;
+      --crimson: #c82333;
+      --text-dark: #181715;
+      --text-muted: #6c665c;
+      --text-light: #e7e2d8;
+      --line: #e5decb;
+      --green: #16a34a;
+      --green-dark: #15803d;
+      --green-bg: #dcfce7;
+      --green-border: #86efac;
+      --pending: #b45309;
+      --pending-bg: #fef3c7;
+      --pending-border: #fcd34d;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--ivory);
+      color: var(--text-dark);
+      font: 15px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================
+       STICKY DARK HEADER WITH LOGO & ADMIN BUTTON
+       ========================================================= */
+    header {
+      padding: 14px max(5vw, 18px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #141414f2;
+      border-bottom: 1px solid #2a2822;
+      position: sticky;
+      top: 0;
+      backdrop-filter: blur(12px);
+      z-index: 30;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #24211a, #171511);
+      border: 1px solid rgba(212, 169, 78, 0.45);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand {
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: .06em;
+      color: #e9e5dc;
+    }
+
+    .brand span {
+      color: var(--gold);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #profileAdmin {
+      cursor: pointer;
+      border: 1px solid rgba(212, 169, 78, 0.45);
+      border-radius: 10px;
+      padding: 7px 12px;
+      margin: 0;
+      background: #1f1d18;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: none;
+    }
+
+    #profileAdmin:hover {
+      background: #2b271e;
+    }
+
+    /* =========================================================
+       DARK HERO BANNER (EXACT REFERENCE THEME)
+       ========================================================= */
+    .hero-band {
+      background: radial-gradient(circle at 80% 10%, #241f14 0%, #141414 55%, #111111 100%);
+      color: var(--white);
+      padding: 36px max(5vw, 20px) 44px;
+      border-bottom: 1px solid #2b2820;
+    }
+
+    .hero-inner {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      color: var(--gold);
+      letter-spacing: .16em;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .hero-inner h1 {
+      margin: 0;
+      font-size: clamp(32px, 7.5vw, 54px);
+      line-height: 1.08;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-inner h1 .gold-line {
+      display: block;
+      color: var(--gold);
+      margin-top: 6px;
+    }
+
+    .hero-sub {
+      color: #d6d1c6;
+      font-size: clamp(15px, 3vw, 17px);
+      max-width: 540px;
+      margin: 18px 0 26px;
+      line-height: 1.5;
+    }
+
+    .cta-hero-btn {
+      width: 100%;
+      margin: 0;
+      padding: 18px 20px;
+      border: 0;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #deb45c 0%, #c99a3e 100%);
+      color: #141414;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 12px 30px rgba(212, 169, 78, 0.25);
+      transition: transform .15s ease, filter .15s ease;
+    }
+
+    .cta-hero-btn:hover { filter: brightness(1.05); }
+    .cta-hero-btn:active { transform: scale(.985); }
+
+    .cta-hero-main {
+      font-size: clamp(20px, 4.5vw, 24px);
+      font-weight: 900;
+      letter-spacing: .04em;
+    }
+
+    .cta-hero-sub {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      opacity: .88;
+    }
+
+    .hero-foot-tag {
+      text-align: center;
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .14em;
+      margin-top: 18px;
+      text-transform: uppercase;
+    }
+
+    /* =========================================================
+       MAIN IVORY CONTAINER & SECTION HEADINGS
+       ========================================================= */
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 18px 72px;
+    }
+
+    .section-kicker {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--text-dark);
+      margin: 0 0 16px;
+    }
+
+    /* =========================================================
+       4 CHALLENGE CARDS (2x2 ON MOBILE, 4-COL ON DESKTOP)
+       ========================================================= */
+    .challenge-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 34px;
+    }
+
+    .challenge-card {
+      background: var(--white);
+      border: 1px solid #ece5d5;
+      border-radius: 16px;
+      padding: 18px 18px 20px;
+      box-shadow: 0 6px 20px rgba(20, 20, 20, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .challenge-icon {
+      width: 28px;
+      height: 28px;
+      color: var(--gold-deep);
+    }
+
+    .challenge-value {
+      font-size: clamp(26px, 5vw, 32px);
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--text-dark);
+      margin-top: 4px;
+    }
+
+    .challenge-value.crimson {
+      color: var(--crimson);
+    }
+
+    .challenge-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================
+       CARDS, FORMS & BUTTONS
+       ========================================================= */
+    .panel {
+      background: var(--white);
+      border: 1px solid #e7decb;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 10px 28px rgba(24, 23, 21, 0.05);
+    }
+
+    .panel h2 {
+      margin: 0 0 8px;
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .unified-wrap {
+      max-width: 680px;
+      margin: 0 auto 22px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .muted { color: var(--text-muted); }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #544e44;
+      margin: 13px 0 6px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 11px;
+      border: 1px solid #dcd3be;
+      background: #fdfcf9;
+      color: var(--text-dark);
+      font: inherit;
+      outline: none;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--gold-deep);
+      box-shadow: 0 0 0 3px rgba(212, 169, 78, 0.2);
+      background: #ffffff;
+    }
+
+    button {
+      border: 0;
+      border-radius: 11px;
+      padding: 13px 18px;
+      background: linear-gradient(135deg, #deb45c, #bf9035);
+      color: #141414;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 14px;
+      box-shadow: 0 5px 14px rgba(184, 137, 47, 0.22);
+      transition: transform .15s ease, opacity .15s ease, background .25s ease;
+    }
+
+    button:active { transform: scale(.985); }
+
+    button.secondary {
+      background: #ffffff;
+      color: #5e471b;
+      border: 1px solid #d7c59e;
+      box-shadow: none;
+    }
+
+    button.dark-btn {
+      background: #141414;
+      color: var(--gold);
+      border: 1px solid rgba(212, 169, 78, 0.45);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+    }
+
+    /* Green Button State for Verified / Payment Successful */
+    button.btn-success {
+      background: linear-gradient(135deg, #22c55e, #15803d) !important;
+      color: #ffffff !important;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.3) !important;
+    }
+
+    button.btn-approve {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.22);
+    }
+
+    button.btn-pending {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      box-shadow: none;
+    }
+
+    button:disabled {
+      opacity: .72;
+      cursor: not-allowed;
+    }
+
+    .wide { width: 100%; }
+
+    .pill {
+      display: inline-block;
+      border: 1px solid #d6c49f;
+      border-radius: 99px;
+      padding: 5px 11px;
+      color: #8c641f;
+      background: #faf4e6;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .04em;
+    }
+
+    .pill-pending {
+      background: var(--pending-bg);
+      border-color: var(--pending-border);
+      color: var(--pending);
+    }
+
+    .pill-success {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green-dark);
+    }
+
+    .hidden { display: none !important; }
+
+    /* =========================================================
+       EMBEDDED QR PAYMENT BOX (USES payment-qr-poster.webp)
+       ========================================================= */
+    .qr-box {
+      margin: 18px 0 10px;
+      padding: 18px;
+      border-radius: 14px;
+      background: #faf6ec;
+      border: 1.5px dashed #cfa857;
+      text-align: center;
+    }
+
+    .qr-box-title {
+      font-weight: 900;
+      font-size: 15px;
+      color: var(--text-dark);
+      margin-bottom: 4px;
+    }
+
+    .qr-box small {
+      display: block;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .qr-frame {
+      width: min(100%, 260px);
+      margin: 0 auto;
+      padding: 10px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid #e5dac2;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    .qr {
+      width: 100%;
+      display: block;
+      border-radius: 8px;
+    }
+
+    .status-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-top: 14px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .status-banner.pending {
+      background: var(--pending-bg);
+      border: 1px solid var(--pending-border);
+      color: var(--pending);
+    }
+
+    .status-banner.success {
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      color: var(--green-dark);
+    }
+
+    .notice {
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: #f5efe0;
+      color: #4f4431;
+      border: 1px solid #e7dbc0;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .list { display: grid; gap: 8px; }
+
+    .rowitem {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .admin-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .admin-actions button {
+      margin-top: 0;
+      padding: 8px 13px;
+      font-size: 13px;
+    }
+
+    /* =========================================================
+       CANDIDATE EXAM START & LIVE EXAM THEME (DARK + GOLD + IVORY)
+       ========================================================= */
+    .exam-arena-header {
+      background: linear-gradient(145deg, #1b1915, #121210);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 20px;
+      border: 1px solid #352f22;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .exam-arena-header h2 {
+      margin: 0;
+      color: #ffffff;
+      font-size: 20px;
+    }
+
+    .exam-arena-header .sub {
+      color: #c5bdb0;
+      font-size: 13px;
+      margin-top: 3px;
+    }
+
+    .exam-live-bar {
+      position: sticky;
+      top: 66px;
+      z-index: 15;
+      background: #141414;
+      color: #ffffff;
+      border: 1px solid rgba(212, 169, 78, 0.45);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+    }
+
+    .timer {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .question {
+      background: #ffffff;
+      border: 1px solid #e7decb;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .question p { margin: 0 0 12px; font-size: 15px; }
+
+    .option {
+      display: flex;
+      align-items: center;
+      padding: 11px 12px;
+      margin: 7px 0;
+      border: 1px solid #e3d9c3;
+      border-radius: 10px;
+      background: #fdfbf7;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+
+    .option:hover {
+      border-color: var(--gold-deep);
+      background: #faf3e2;
+    }
+
+    .option input {
+      width: auto;
+      margin: 0 10px 0 0;
+      accent-color: #b8892f;
+    }
+
+    #pageNav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 16px;
+    }
+
+    #pageNav button {
+      margin-top: 0;
+      border-radius: 999px;
+      padding: 10px 20px;
+    }
+
+    #admin, #candidate, #leaderboards { display: none; }
+
+    /* =========================================================
+       ADMIN CONTROL ROOM OVERLAY
+       ========================================================= */
+    #admin {
+      position: fixed !important;
+      inset: 63px 0 0 !important;
+      z-index: 40;
+      overflow-y: auto;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      max-width: none;
+      padding: 24px max(5vw, 18px) 70px;
+      background: var(--ivory);
+      border: 0;
+      border-top: 1px solid var(--line);
+    }
+
+    #adminPageBack {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 18px;
+      border-radius: 999px;
+    }
+
+    body.admin-page { overflow: hidden; }
+    body.welcome-open { overflow: hidden; }
+
+    /* =========================================================
+       MATCHING BLACK & GOLD WELCOME SCREEN OVERLAY
+       ========================================================= */
+    #welcomeScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      background: radial-gradient(circle at 50% 18%, #292316 0%, #141414 55%, #0c0c0c 100%);
+      transition: opacity .5s ease, transform .5s ease;
+    }
+
+    #welcomeScreen.leaving {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+
+    .welcome-card {
+      max-width: 520px;
+      width: 100%;
+      text-align: center;
+      padding: clamp(32px, 7vw, 52px) 24px;
+      border-radius: 26px;
+      background: linear-gradient(160deg, #1e1c17 0%, #131311 100%);
+      border: 1px solid rgba(212, 169, 78, 0.35);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), 0 0 42px rgba(212, 169, 78, 0.1);
+    }
+
+    .welcome-logo-ring {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 22px;
+      border-radius: 50%;
+      padding: 4px;
+      background: linear-gradient(135deg, #f3d285, #b8892f, #e8c26b);
+      box-shadow: 0 10px 28px rgba(212, 169, 78, 0.28);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .welcome-logo-ring img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      background: #141414;
+      display: block;
+    }
+
+    .welcome-kicker {
+      letter-spacing: .24em;
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .welcome-card h1 {
+      font-size: clamp(30px, 7.5vw, 44px);
+      line-height: 1.12;
+      margin: 0 0 16px;
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+    .welcome-card h1 span {
+      color: var(--gold);
+    }
+
+    .welcome-card p {
+      color: #c9c3b8;
+      font-size: 15px;
+      max-width: 390px;
+      margin: 0 auto 28px;
+      line-height: 1.55;
+    }
+
+    .welcome-next-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: 170px;
+      padding: 15px 32px;
+      margin-top: 0;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #deb45c 0%, #c49336 100%);
+      color: #141414;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      box-shadow: 0 10px 26px rgba(212, 169, 78, 0.28);
+    }
+
+    .welcome-next-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    footer {
+      text-align: center;
+      color: #827a6c;
+      border-top: 1px solid var(--line);
+      padding: 28px 18px;
+      background: #efeae0;
+      font-size: 13px;
+    }
+
+    @media (max-width: 760px) {
+      .challenge-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid { grid-template-columns: 1fr; }
+      .hero-band { padding: 28px 18px 36px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       STICKY HEADER WITH CRISP SVG LOGO & ADMIN CONTROL SWITCH
+       ========================================================= -->
+  <header>
+    <div class="brand-wrap" onclick="showEntry()" title="Back to Home">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.3 12 22.8C16.6 21.3 20 16.8 20 11.5V5.5L12 2Z" stroke="#d4a94e" stroke-width="1.8" fill="rgba(212,169,78,0.12)"/>
+          <path d="M8.5 13.5L9.5 9.5L12 11.5L14.5 9.5L15.5 13.5H8.5Z" fill="#d4a94e"/>
+          <rect x="8.5" y="14.6" width="7" height="1.4" rx="0.7" fill="#d4a94e"/>
+        </svg>
+      </div>
+      <div class="brand">ADRE <span>CHAMPIONS</span> 2026</div>
+    </div>
+
+    <div class="header-actions">
+      <button id="profileAdmin" aria-label="Admin Control Room" title="Admin Control Room" onclick="openAdmin()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="12" cy="8" r="4"></circle>
+          <path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"></path>
+        </svg>
+        Admin
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       WELCOME SCREEN OVERLAY (MATCHED TO BLACK & GOLD THEME)
+       ========================================================= -->
+  <div id="welcomeScreen">
+    <div class="welcome-card">
+      <div class="welcome-logo-ring">
+        <img id="welcomeLogoImg" src="logo.png" alt="Axom ExamNest Logo" onerror="showLogoFallback(this)">
+        <svg id="welcomeLogoFallback" class="hidden" viewBox="0 0 120 120" width="100%" height="100%" aria-label="ADRE Champions 2026 Emblem">
+          <defs>
+            <radialGradient id="emblemBg" cx="50%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#2a2417"/>
+              <stop offset="100%" stop-color="#111110"/>
+            </radialGradient>
+          </defs>
+          <circle cx="60" cy="60" r="58" fill="url(#emblemBg)" stroke="#d4a94e" stroke-width="2.5"/>
+          <circle cx="60" cy="60" r="51" fill="none" stroke="rgba(212,169,78,0.35)" stroke-width="1" stroke-dasharray="3 3"/>
+          <path d="M60 20L36 30V48C36 65 46.5 79.5 60 85C73.5 79.5 84 65 84 48V30L60 20Z" fill="rgba(212,169,78,0.14)" stroke="#d4a94e" stroke-width="2"/>
+          <path d="M47 54L51 39L60 47L69 39L73 54H47Z" fill="#d4a94e"/>
+          <rect x="47" y="57" width="26" height="4" rx="2" fill="#d4a94e"/>
+          <text x="60" y="99" text-anchor="middle" fill="#e8c26b" font-size="9.5" font-weight="900" letter-spacing="1.2" font-family="Inter, Arial, sans-serif">EXAMNEST</text>
+        </svg>
+      </div>
+      <div class="welcome-kicker">ADRE CHAMPIONS 2026</div>
+      <h1>Welcome to the<br><span>Championship Arena</span></h1>
+      <p>Step into the arena of knowledge. Register, compete and rise on the leaderboard.</p>
+      <button class="welcome-next-btn" onclick="enterArena()">NEXT &nbsp;→</button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       STARTING HERO SECTION (EXACT BLACK & GOLD REFERENCE THEME)
+       ========================================================= -->
+  <section id="entryHero" class="hero-band">
+    <div class="hero-inner">
+      <div class="eyebrow">THE KNOWLEDGE ARENA</div>
+      <h1>
+        PROVE YOURSELF.
+        <span class="gold-line">BE THE CHAMPION.</span>
+      </h1>
+      <p class="hero-sub">Challenge your knowledge. Test your speed. Measure your performance.</p>
+
+      <button class="cta-hero-btn" id="heroStartBtn" onclick="handleHeroStart()">
+        <span class="cta-hero-main">START MOCK TEST</span>
+        <span class="cta-hero-sub">ENTER THE ARENA &nbsp;→</span>
+      </button>
+
+      <div class="hero-foot-tag">ADRE GRADE III &amp; IV &bull; 2026</div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MAIN IVORY BODY
+       ========================================================= -->
+  <main>
+    <!-- ENTRY VIEW: YOUR EXAM CHALLENGE + YOUR JOURNEY STARTS HERE -->
+    <div id="entryBody">
+      <h2 class="section-kicker">YOUR EXAM CHALLENGE</h2>
+
+      <section class="challenge-grid">
+        <div class="challenge-card">
+          <svg class="challenge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 6h11M9 12h11M9 18h11"></path>
+            <path d="M3 6l1.5 1.5L7 5"></path>
+            <path d="M3 12l1.5 1.5L7 11"></path>
+            <path d="M3 18l1.5 1.5L7 17"></path>
+          </svg>
+          <div class="challenge-value">70</div>
+          <div class="challenge-label">Total Questions</div>
+        </div>
+
+        <div class="challenge-card">
+          <svg class="challenge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+            <path d="M4 22h16"></path>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+          </svg>
+          <div class="challenge-value crimson">70</div>
+          <div class="challenge-label">Maximum Marks</div>
+        </div>
+
+        <div class="challenge-card">
+          <svg class="challenge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15.5 14"></polyline>
+          </svg>
+          <div class="challenge-value">60 MIN</div>
+          <div class="challenge-label">Time Limit</div>
+        </div>
+
+        <div class="challenge-card">
+          <svg class="challenge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path>
+            <path d="M13 5v2M13 17v2M13 11v2"></path>
+          </svg>
+          <div class="challenge-value">₹10</div>
+          <div class="challenge-label">Entry Fee</div>
+        </div>
+      </section>
+
+      <!-- UNIFIED REGISTRATION & QR PAYMENT SECTION -->
+      <h2 class="section-kicker" id="journeySection">YOUR JOURNEY STARTS HERE</h2>
+
+      <div class="unified-wrap">
+        <section class="panel" id="register">
+          <div class="rowitem" style="padding:0 0 12px;margin-bottom:10px;">
+            <div>
+              <h2 style="margin:0;">Candidate Registration &amp; Entry Payment</h2>
+              <p class="muted" style="margin:4px 0 0;font-size:13px;">Register once, scan the ₹10 QR below, and keep your session safe on this device.</p>
+            </div>
+            <span id="regPaymentBadge" class="pill hidden">PAYMENT PENDING</span>
+          </div>
+
+          <label for="name">Full name</label>
+          <input id="name" maxlength="70" placeholder="Enter your full name">
+
+          <label for="mobile">10-digit mobile number</label>
+          <input id="mobile" inputmode="numeric" maxlength="10" placeholder="Enter 10-digit mobile number">
+
+          <label for="referral">Referred by (optional)</label>
+          <select id="referral">
+            <option value="">No referral</option>
+          </select>
+
+          <!-- QR CODE RIGHT AFTER "REFERRED BY (OPTIONAL)" -->
+          <div class="qr-box">
+            <div class="qr-box-title">Official Entry Fee QR — ₹10</div>
+            <small>Scan &amp; pay ₹10, then click “Create Candidate Account”. Exam access unlocks after admin verification.</small>
+            <div class="qr-frame">
+              <img id="paymentQrImg" class="qr" src="payment-qr-poster.webp" alt="ADRE Champions ₹10 Payment QR" onerror="handleQrError(this)">
+              <div id="qrFallbackSvg" class="hidden" aria-label="QR Code Preview">
+                <svg viewBox="0 0 180 180" width="100%" height="auto" style="display:block;border-radius:8px;background:#fff;">
+                  <rect width="180" height="180" fill="#ffffff"/>
+                  <rect x="14" y="14" width="44" height="44" rx="4" fill="none" stroke="#141414" stroke-width="6"/>
+                  <rect x="26" y="26" width="20" height="20" rx="2" fill="#141414"/>
+                  <rect x="122" y="14" width="44" height="44" rx="4" fill="none" stroke="#141414" stroke-width="6"/>
+                  <rect x="134" y="26" width="20" height="20" rx="2" fill="#141414"/>
+                  <rect x="14" y="122" width="44" height="44" rx="4" fill="none" stroke="#141414" stroke-width="6"/>
+                  <rect x="26" y="134" width="20" height="20" rx="2" fill="#141414"/>
+                  <rect x="70" y="70" width="40" height="40" rx="8" fill="#141414"/>
+                  <text x="90" y="96" text-anchor="middle" fill="#d4a94e" font-size="16" font-weight="900" font-family="Arial">₹10</text>
+                  <g fill="#141414">
+                    <rect x="72" y="18" width="10" height="10"/><rect x="92" y="18" width="10" height="10"/>
+                    <rect x="82" y="34" width="10" height="10"/><rect x="102" y="34" width="10" height="10"/>
+                    <rect x="72" y="50" width="10" height="10"/><rect x="96" y="50" width="10" height="10"/>
+                    <rect x="18" y="74" width="10" height="10"/><rect x="36" y="74" width="10" height="10"/><rect x="52" y="84" width="10" height="10"/>
+                    <rect x="24" y="96" width="10" height="10"/><rect x="44" y="102" width="10" height="10"/>
+                    <rect x="124" y="74" width="10" height="10"/><rect x="144" y="74" width="10" height="10"/><rect x="158" y="88" width="10" height="10"/>
+                    <rect x="124" y="96" width="10" height="10"/><rect x="140" y="102" width="10" height="10"/>
+                    <rect x="74" y="124" width="10" height="10"/><rect x="94" y="124" width="10" height="10"/><rect x="114" y="124" width="10" height="10"/>
+                    <rect x="84" y="140" width="10" height="10"/><rect x="104" y="140" width="10" height="10"/><rect x="128" y="140" width="10" height="10"/>
+                    <rect x="74" y="156" width="10" height="10"/><rect x="118" y="156" width="10" height="10"/><rect x="148" y="154" width="14" height="14"/>
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- LIVE PAYMENT STATUS BANNER -->
+          <div id="regPaymentBanner" class="status-banner pending hidden">
+            <span id="regPaymentBannerText">Payment Pending — Waiting for Admin Verification</span>
+            <span id="regPaymentBannerTag" class="pill pill-pending">Payment Pending</span>
+          </div>
+
+          <!-- UNIFIED CREATE ACCOUNT / PAYMENT SUCCESSFUL SWITCH -->
+          <button class="wide" id="createAccountBtn" onclick="registerCandidate()">Create Candidate Account</button>
+
+          <div id="regmsg" class="notice hidden"></div>
+        </section>
+
+        <!-- GO TO CANDIDATE EXAM ARENA BUTTON -->
+        <div style="text-align:center;margin-top:16px;">
+          <button class="dark-btn wide" id="entryNext" onclick="showDashboard()">OPEN CANDIDATE EXAM ARENA &nbsp;→</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         CANDIDATE EXAM ARENA (DARK & GOLD THEME)
+         ========================================================= -->
+    <div id="dashboardNav" class="hidden">
+      <div id="pageNav">
+        <button class="secondary" onclick="showEntry()">← Back to Home</button>
+        <span class="pill">CANDIDATE ARENA</span>
+      </div>
+    </div>
+
+    <section class="panel" id="candidate">
+      <div class="exam-arena-header">
+        <div>
+          <div class="eyebrow" style="margin-bottom:4px;">ADRE CHAMPIONS 2026</div>
+          <h2>Candidate Exam Portal</h2>
+          <div class="sub">Your registration &amp; verification status is synced live on this device.</div>
+        </div>
+        <span id="candPaymentPill" class="pill hidden">PAYMENT PENDING</span>
+      </div>
+
+      <div id="candstatus" class="notice">Register first to access your candidate dashboard.</div>
+
+      <!-- Candidate Portal Payment Status Switch -->
+      <div id="candPaymentBox" class="hidden" style="margin:14px 0;">
+        <button id="candPaymentBtn" class="wide" onclick="showEntry()">Payment Pending — Create Candidate Account</button>
+      </div>
+
+      <!-- DAILY ATTENDANCE CARD -->
+      <div class="panel" id="studentAttendance" style="margin:14px 0;background:#fbf8f0;border-color:#d8c49a;">
+        <div class="rowitem" style="border-bottom:0;padding:4px 0;">
+          <div>
+            <b>Today's Attendance</b><br>
+            <small class="muted">Mark yourself present for today's practice session.</small>
+          </div>
+          <span class="pill" id="studentAttendanceStatus">ABSENT</span>
+        </div>
+        <button id="studentAttendanceButton" class="wide" onclick="markMyAttendance()">Mark Present</button>
+        <div id="studentAttendanceMsg" class="notice hidden"></div>
+      </div>
+
+      <!-- BIG GOLD EXAM START BUTTON -->
+      <button id="startbtn" onclick="startExam()" class="cta-hero-btn hidden" style="margin-top:16px;">
+        <span class="cta-hero-main">START / RESUME MOCK TEST</span>
+        <span class="cta-hero-sub">70 QUESTIONS &bull; 60 MINUTES &bull; +1 / −0.25</span>
+      </button>
+
+      <!-- LIVE EXAM AREA -->
+      <div id="examarea" class="hidden" style="margin-top:18px;">
+        <div class="exam-live-bar">
+          <div>
+            <b style="letter-spacing:.05em;">ADRE CHAMPIONS 2026</b>
+            <div style="font-size:12px;color:#c5bdb0;" id="examProgress">70 Questions &bull; Live Timer</div>
+          </div>
+          <span class="timer" id="timer">60:00</span>
+        </div>
+        <div id="questions"></div>
+        <button onclick="submitExam()" class="cta-hero-btn" style="margin-top:18px;">
+          <span class="cta-hero-main" style="font-size:18px;">SUBMIT EXAMINATION</span>
+          <span class="cta-hero-sub">FINALIZE &amp; RECORD YOUR SCORE</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- LEADERBOARDS & REFERRAL CHAMPIONS -->
+    <section class="grid" id="leaderboards" style="margin-top:18px">
+      <div class="panel">
+        <h2>Exam Results</h2>
+        <p class="muted">Candidate scores and answer analysis are private and visible only to the authorised admin.</p>
+        <div class="notice">Results are available inside the Admin Control Room.</div>
+      </div>
+      <div class="panel">
+        <h2>Referral Champions</h2>
+        <p class="muted">One star for each verified referral.</p>
+        <div id="referrals" class="list">Loading…</div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ADMIN CONTROL ROOM OVERLAY
+         ========================================================= -->
+    <section class="panel" id="admin">
+      <button id="adminPageBack" class="secondary" onclick="closeAdminPage()">← Back to Arena</button>
+
+      <div class="exam-arena-header" style="margin-bottom:18px;">
+        <div>
+          <div class="eyebrow" style="margin-bottom:4px;">AUTHORISED ACCESS ONLY</div>
+          <h2>Admin Control Room</h2>
+          <div class="sub">Manage candidate payments (Approve / Pending), daily attendance, results &amp; mock papers.</div>
+        </div>
+        <span class="pill" style="background:#26221a;color:#d4a94e;border-color:#544524;">ADMIN</span>
+      </div>
+
+      <div id="adminlogin" class="panel" style="max-width:480px;">
+        <label for="adminemail">Admin email</label>
+        <input id="adminemail" type="email" value="priyunath000@gmail.com">
+        <label for="adminpass">Password</label>
+        <input id="adminpass" type="password" placeholder="Your private admin password">
+        <button class="wide" onclick="adminLogin()">Secure Admin Login</button>
+      </div>
+
+      <div id="adminarea" class="hidden">
+        <div class="panel" style="margin-bottom:18px;">
+          <div class="rowitem" style="padding-top:0;">
+            <b>Candidate &amp; Payment Management</b>
+            <button class="secondary" style="margin-top:0;" onclick="loadAdmin()">↻ Refresh</button>
+          </div>
+          <div id="adminstats" class="muted" style="margin:10px 0 12px;font-size:13px;"></div>
+          <div id="admincandidates"></div>
+        </div>
+
+        <!-- PRIVATE DAILY ATTENDANCE PANEL -->
+        <section class="panel" id="attendancePanel" style="margin:18px 0;border-color:#d8c49a;">
+          <div class="rowitem" style="border-bottom:0;padding:4px 0;">
+            <div>
+              <b>Private Daily Attendance</b><br>
+              <small class="muted">Admin-only · Student self-marking + admin control</small>
+            </div>
+            <span class="pill">PRIVATE</span>
+          </div>
+          <label for="attendanceDate">Attendance date (India)</label>
+          <input id="attendanceDate" type="date" onchange="loadAttendance()" style="max-width:230px">
+          <div class="challenge-grid" style="margin:14px 0">
+            <div class="challenge-card"><div class="challenge-value" id="attPresent">0</div><div class="challenge-label">Present</div></div>
+            <div class="challenge-card"><div class="challenge-value crimson" id="attAbsent">0</div><div class="challenge-label">Absent</div></div>
+            <div class="challenge-card"><div class="challenge-value" id="attTotal">0</div><div class="challenge-label">Registered</div></div>
+            <div class="challenge-card"><div class="challenge-value" id="attUnmarked">0</div><div class="challenge-label">Not marked</div></div>
+          </div>
+          <div id="attendanceRows" class="list"><div class="muted">Loading attendance…</div></div>
+          <button id="deleteTodayAttendanceBtn" class="secondary" onclick="deleteTodayAttendance()">Delete Today's Attendance</button>
+          <div id="attendanceMsg" class="notice hidden"></div>
+        </section>
+
+        <!-- PRIVATE EXAM RESULTS PANEL -->
+        <section class="panel" id="privateResultsPanel" style="margin:18px 0;border-color:#d8c49a;">
+          <div class="rowitem" style="border-bottom:0;padding:4px 0;">
+            <div>
+              <b>Private Exam Results &amp; Analysis</b><br>
+              <small class="muted">Admin-only · Scores, marks and question-wise answers</small>
+            </div>
+            <button class="secondary" style="margin-top:0;" onclick="loadPrivateResults()">View Results</button>
+          </div>
+          <div id="privateResultsSummary" class="muted">Tap View Results to load candidate performance.</div>
+          <div id="privateResultsRows" class="list"></div>
+        </section>
+
+        <!-- PUBLISH & PAPER UPLOAD -->
+        <section class="panel" style="margin:18px 0;">
+          <div class="rowitem" style="padding-top:0;">
+            <b>Publish Results</b>
+            <span class="admin-actions">
+              <button class="secondary" onclick="publish(true)">Publish</button>
+              <button class="secondary" onclick="publish(false)">Unpublish</button>
+            </span>
+          </div>
+
+          <label for="paperjson">New ADRE mock paper · 70 questions · 60 minutes · +1 / −0.25</label>
+          <textarea id="paperjson" rows="5" placeholder='[ {"section":"GK","question_en":"...","options":["A","B","C","D"],"correct_option":0} ]'></textarea>
+          <div class="admin-actions" style="margin-top:12px;">
+            <button class="secondary" onclick="uploadPaper()">Upload / Replace 70 Questions</button>
+            <button class="dark-btn" onclick="adminLogout()">Log out</button>
+          </div>
+        </section>
+      </div>
+
+      <div id="adminmsg" class="notice hidden"></div>
+    </section>
+
+    <div class="notice" style="margin-top:26px;">
+      Scoring: +1 correct, −0.25 wrong, 0 unanswered. Maximum two attempts. The server enforces the 60-minute timer and calculates scores.
+    </div>
+  </main>
+
+  <footer>
+    <b>ADRE CHAMPIONS 2026 &middot; THE KNOWLEDGE ARENA</b><br>
+    <span>An independent practice competition platform.</span>
+  </footer>
+
+  <!-- SUPABASE CLIENT & APPLICATION LOGIC -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    /* =========================================================
+       CONFIGURATION & STATE
+       ========================================================= */
+    const SUPABASE_URL = 'https://yhbqykgxsbygxvdgjqct.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_uDyebHelI3Hv-s8RES5Csg_wih4PrHG';
+    const API = SUPABASE_URL + '/functions/v1/championship-api';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentCandidate = null;
+    let attempt = null;
+    let questions = [];
+    let timerInterval = null;
+    let candidatePoll = null;
+    let deleteConfirmPending = false;
+
+    const $ = id => document.getElementById(id);
+    const token = () => localStorage.getItem('adre_candidate_token');
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function show(id, msg) {
+      const el = $(id);
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function handleQrError(imgEl) {
+      if (!imgEl.dataset.triedFallback) {
+        imgEl.dataset.triedFallback = '1';
+        imgEl.src = 'qr.png';
+        return;
+      }
+      imgEl.classList.add('hidden');
+      const fallback = $('qrFallbackSvg');
+      if (fallback) fallback.classList.remove('hidden');
+    }
+
+    function showLogoFallback(imgEl) {
+      imgEl.classList.add('hidden');
+      const fallback = $('welcomeLogoFallback');
+      if (fallback) fallback.classList.remove('hidden');
+    }
+
+    function enterArena() {
+      const ws = $('welcomeScreen');
+      if (!ws) return;
+      ws.classList.add('leaving');
+      document.body.classList.remove('welcome-open');
+      setTimeout(() => {
+        ws.style.display = 'none';
+      }, 500);
+    }
+
+    function getIndiaToday() {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Kolkata',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(new Date());
+      const y = parts.find(p => p.type === 'year').value;
+      const m = parts.find(p => p.type === 'month').value;
+      const d = parts.find(p => p.type === 'day').value;
+      return `${y}-${m}-${d}`;
+    }
+
+    async function api(action, data = {}) {
+      const r = await fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY },
+        body: JSON.stringify({ action, ...data })
+      });
+      const j = await r.json();
+      if (!r.ok) throw Error(j.error || 'Request failed');
+      return j;
+    }
+
+    async function apiAdmin(action, data = {}, jwt) {
+      const { data: { session } } = await sb.auth.getSession();
+      const r = await fetch(API, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + (jwt || session?.access_token || '')
+        },
+        body: JSON.stringify({ action, ...data })
+      });
+      const j = await r.json();
+      if (!r.ok) throw Error(j.error || 'Admin action failed');
+      return j;
+    }
+
+    /* =========================================================
+       NAVIGATION & HERO START MOCK TEST SWITCH
+       ========================================================= */
+    function handleHeroStart() {
+      if (token() && currentCandidate && currentCandidate.payment_status === 'verified') {
+        showDashboard();
+        return;
+      }
+      const target = $('journeySection');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function showDashboard() {
+      $('entryHero').classList.add('hidden');
+      $('entryBody').classList.add('hidden');
+      $('dashboardNav').classList.remove('hidden');
+      $('candidate').style.display = 'block';
+      $('leaderboards').style.display = 'grid';
+      refreshCandidate();
+      loadReferrals();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showEntry() {
+      closeAdminPage();
+      $('entryHero').classList.remove('hidden');
+      $('entryBody').classList.remove('hidden');
+      $('dashboardNav').classList.add('hidden');
+      $('candidate').style.display = 'none';
+      $('leaderboards').style.display = 'none';
+      refreshCandidate();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openAdmin() {
+      $('admin').style.display = 'block';
+      document.body.classList.add('admin-page');
+      checkExistingAdminSession();
+    }
+
+    function closeAdminPage() {
+      $('admin').style.display = 'none';
+      document.body.classList.remove('admin-page');
+    }
+
+    /* =========================================================
+       REFERRALS & LEADERBOARD
+       ========================================================= */
+    async function loadReferrals() {
+      try {
+        const r = await api('referrals');
+        const currentVal = $('referral').value;
+        $('referral').innerHTML =
+          '<option value="">No referral</option>' +
+          (r.candidates || []).map(x => `<option value="${x.candidate_id}">${esc(x.full_name)}</option>`).join('');
+        if (currentVal) $('referral').value = currentVal;
+
+        const lb = r.leaderboard || [];
+        $('referrals').innerHTML = lb.map((x, i) => `
+          <div class="rowitem">
+            <span>${i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1) + '.'} ${esc(x.full_name)}</span>
+            <b style="color:var(--gold-deep)">★ ${x.stars}</b>
+          </div>
+        `).join('') || '<div class="muted">No referrals yet.</div>';
+      } catch (e) {
+        $('referrals').textContent = e.message;
+      }
+    }
+
+    /* =========================================================
+       UNIFIED CANDIDATE REGISTRATION & PAYMENT STATUS UI
+       ========================================================= */
+    function syncPaymentUI(candidate) {
+      currentCandidate = candidate;
+      const btn = $('createAccountBtn');
+      const badge = $('regPaymentBadge');
+      const banner = $('regPaymentBanner');
+      const bannerText = $('regPaymentBannerText');
+      const bannerTag = $('regPaymentBannerTag');
+
+      const candPill = $('candPaymentPill');
+      const candPayBox = $('candPaymentBox');
+      const candPayBtn = $('candPaymentBtn');
+
+      if (!candidate) {
+        badge.classList.add('hidden');
+        banner.classList.add('hidden');
+        candPill.classList.add('hidden');
+        candPayBox.classList.add('hidden');
+        btn.classList.remove('btn-success');
+        btn.disabled = false;
+        btn.textContent = 'Create Candidate Account';
+        return;
+      }
+
+      const isVerified = candidate.payment_status === 'verified';
+
+      badge.classList.remove('hidden');
+      banner.classList.remove('hidden');
+      candPill.classList.remove('hidden');
+      candPayBox.classList.remove('hidden');
+
+      if (isVerified) {
+        badge.textContent = 'PAYMENT SUCCESSFUL';
+        badge.className = 'pill pill-success';
+
+        banner.className = 'status-banner success';
+        bannerText.textContent = `Welcome ${candidate.full_name} — Payment Verified!`;
+        bannerTag.textContent = 'Payment Successful';
+        bannerTag.className = 'pill pill-success';
+
+        btn.textContent = '✓ Payment Successful';
+        btn.classList.add('btn-success');
+        btn.disabled = true;
+
+        candPill.textContent = 'PAYMENT SUCCESSFUL';
+        candPill.className = 'pill pill-success';
+
+        candPayBtn.textContent = '✓ Payment Successful';
+        candPayBtn.className = 'wide btn-success';
+        candPayBtn.disabled = true;
+      } else {
+        badge.textContent = 'PAYMENT PENDING';
+        badge.className = 'pill pill-pending';
+
+        banner.className = 'status-banner pending';
+        bannerText.textContent = `Account Registered (${candidate.full_name}) — Payment Pending`;
+        bannerTag.textContent = 'Payment Pending';
+        bannerTag.className = 'pill pill-pending';
+
+        btn.textContent = 'Create Candidate Account';
+        btn.classList.remove('btn-success');
+        btn.disabled = false;
+
+        candPill.textContent = 'PAYMENT PENDING';
+        candPill.className = 'pill pill-pending';
+
+        candPayBtn.textContent = 'Payment Pending — Complete ₹10 Payment';
+        candPayBtn.className = 'wide';
+        candPayBtn.disabled = false;
+      }
+    }
+
+    async function registerCandidate() {
+      const fullName = $('name').value.trim();
+      const mobile = $('mobile').value.trim();
+
+      if (!fullName) {
+        show('regmsg', 'Please enter your full name.');
+        return;
+      }
+      if (!/^\d{10}$/.test(mobile)) {
+        show('regmsg', 'Please enter a valid 10-digit mobile number.');
+        return;
+      }
+
+      const btn = $('createAccountBtn');
+      btn.disabled = true;
+      btn.textContent = 'Creating Account…';
+
+      try {
+        const r = await api('register', {
+          full_name: fullName,
+          mobile: mobile,
+          referral_id: $('referral').value || null
+        });
+
+        localStorage.setItem('adre_candidate_token', r.access_token);
+
+        try {
+          await api('payment', { access_token: r.access_token });
+        } catch (_) {}
+
+        show('regmsg', 'Registration successful! Status: Payment Pending until Admin verifies your ₹10 payment.');
+        await refreshCandidate();
+        startCandidatePolling();
+      } catch (e) {
+        show('regmsg', e.message);
+        btn.disabled = false;
+        btn.textContent = 'Create Candidate Account';
+      }
+    }
+
+    async function refreshCandidate() {
+      if (!token()) {
+        syncPaymentUI(null);
+        return;
+      }
+      try {
+        const r = await api('status', { access_token: token() });
+        const c = r.candidate;
+        const readablePayment = c.payment_status === 'verified' ? 'Payment Successful' : 'Payment Pending';
+
+        $('candstatus').textContent =
+          `Welcome ${c.full_name} · Status: ${readablePayment} · Attempts used: ${c.attempts_used}/2`;
+
+        syncPaymentUI(c);
+
+        if (c.payment_status === 'verified' && c.attempts_used < 2) {
+          $('startbtn').classList.remove('hidden');
+        } else {
+          $('startbtn').classList.add('hidden');
+        }
+
+        renderStudentAttendance(c.attendance_status);
+      } catch (e) {
+        $('candstatus').textContent = e.message;
+      }
+    }
+
+    function startCandidatePolling() {
+      if (candidatePoll) clearInterval(candidatePoll);
+      if (!token()) return;
+      candidatePoll = setInterval(() => {
+        if (token() && !attempt) refreshCandidate();
+      }, 12000);
+    }
+
+    /* =========================================================
+       STUDENT ATTENDANCE & LIVE EXAM FLOW
+       ========================================================= */
+    function renderStudentAttendance(status) {
+      const present = status === 'present';
+      $('studentAttendanceStatus').textContent = present ? 'PRESENT' : 'ABSENT';
+      $('studentAttendanceStatus').className = present ? 'pill pill-success' : 'pill pill-pending';
+      $('studentAttendanceButton').textContent = present ? '✓ PRESENT — MARKED' : 'Mark Present';
+      $('studentAttendanceButton').disabled = present;
+      $('studentAttendanceButton').classList.toggle('btn-success', present);
+    }
+
+    async function markMyAttendance() {
+      if (!token()) {
+        show('studentAttendanceMsg', 'Please register first before marking attendance.');
+        return;
+      }
+      try {
+        $('studentAttendanceButton').disabled = true;
+        const r = await api('candidate_mark_attendance', { access_token: token() });
+        renderStudentAttendance(r.status);
+        show('studentAttendanceMsg', r.message);
+      } catch (e) {
+        $('studentAttendanceButton').disabled = false;
+        show('studentAttendanceMsg', e.message);
+      }
+    }
+
+    async function startExam() {
+      try {
+        const r = await api('start_exam', { access_token: token() });
+        attempt = r.attempt;
+        questions = r.questions || [];
+        $('examarea').classList.remove('hidden');
+        $('startbtn').classList.add('hidden');
+        $('examProgress').textContent = `${questions.length} Questions • Live Server Timer`;
+        renderQuestions();
+        runTimer();
+        $('examarea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (e) {
+        $('candstatus').textContent = e.message;
+      }
+    }
+
+    function renderQuestions() {
+      $('questions').innerHTML = questions.map(q => `
+        <div class="question">
+          <p>
+            <b>Q${q.question_no}.</b> ${esc(q.question_en)}
+            ${q.question_as ? `<br><span class="muted">${esc(q.question_as)}</span>` : ''}
+            <small class="muted">(${esc(q.section)})</small>
+          </p>
+          ${(q.options || []).map((o, k) => `
+            <label class="option">
+              <input type="radio" name="q${q.id}" value="${k}"> <span><b>${'ABCD'[k]}.</b> ${esc(o)}</span>
+            </label>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
+    function runTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      const end = new Date(attempt.ends_at).getTime();
+      const tick = () => {
+        const s = Math.max(0, Math.floor((end - Date.now()) / 1000));
+        $('timer').textContent =
+          String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+        if (s === 0) {
+          clearInterval(timerInterval);
+          submitExam();
+        }
+      };
+      tick();
+      timerInterval = setInterval(tick, 1000);
+    }
+
+    async function submitExam() {
+      if (!attempt) return;
+      clearInterval(timerInterval);
+      const answers = {};
+      questions.forEach(q => {
+        const v = document.querySelector(`input[name="q${q.id}"]:checked`);
+        if (v) answers[q.id] = Number(v.value);
+      });
+      try {
+        const r = await api('submit_exam', {
+          access_token: token(),
+          attempt_id: attempt.id,
+          answers
+        });
+        $('examarea').classList.add('hidden');
+        $('candstatus').textContent = r.message;
+        attempt = null;
+        await refreshCandidate();
+      } catch (e) {
+        show('candstatus', e.message);
+      }
+    }
+
+    /* =========================================================
+       ADMIN CONTROL ROOM (APPROVE & PENDING SWITCHES)
+       ========================================================= */
+    async function checkExistingAdminSession() {
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        if (session) {
+          $('adminlogin').classList.add('hidden');
+          $('adminarea').classList.remove('hidden');
+          await loadAdmin();
+        }
+      } catch (_) {}
+    }
+
+    async function adminLogin() {
+      try {
+        const { error } = await sb.auth.signInWithPassword({
+          email: $('adminemail').value.trim(),
+          password: $('adminpass').value
+        });
+        if (error) throw error;
+        const { data: { session } } = await sb.auth.getSession();
+        $('adminlogin').classList.add('hidden');
+        $('adminarea').classList.remove('hidden');
+        $('adminmsg').classList.add('hidden');
+        const [r] = await Promise.all([
+          apiAdmin('admin_dashboard', {}, session.access_token),
+          loadAttendance()
+        ]);
+        renderAdmin(r);
+      } catch (e) {
+        show('adminmsg', e.message);
+      }
+    }
+
+    async function loadAdmin() {
+      try {
+        const [r] = await Promise.all([
+          apiAdmin('admin_dashboard'),
+          loadAttendance()
+        ]);
+        renderAdmin(r);
+      } catch (e) {
+        show('adminmsg', e.message);
+      }
+    }
+
+    function renderAdmin(r) {
+      const candidates = r.candidates || [];
+      const attempts = r.attempts || [];
+      const verifiedCount = candidates.filter(c => c.payment_status === 'verified').length;
+      const pendingCount = candidates.length - verifiedCount;
+
+      $('adminstats').textContent =
+        `${candidates.length} candidates · ${verifiedCount} Payment Successful · ${pendingCount} Payment Pending · ${attempts.length} attempts · Results ${r.settings?.results_published ? 'published' : 'hidden'}`;
+
+      $('admincandidates').innerHTML = candidates.map(c => {
+        const isVerified = c.payment_status === 'verified';
+        const statusWord = isVerified ? 'Payment Successful' : 'Payment Pending';
+        const badgeClass = isVerified ? 'pill pill-success' : 'pill pill-pending';
+
+        return `
+          <div class="rowitem">
+            <div>
+              <b>${esc(c.full_name)}</b>
+              <span class="${badgeClass}" style="margin-left:8px;">${statusWord}</span><br>
+              <small class="muted">Mobile: ${esc(c.mobile)} · Status: ${esc(statusWord)}</small>
+            </div>
+            <span class="admin-actions">
+              <button class="btn-approve" ${isVerified ? 'disabled' : ''} onclick="verify('${c.id}', true)">Approve</button>
+              <button class="btn-pending" ${!isVerified ? 'disabled' : ''} onclick="verify('${c.id}', false)">Pending</button>
+            </span>
+          </div>
+        `;
+      }).join('') || '<div class="muted">No candidates registered yet.</div>';
+    }
+
+    async function verify(candidateId, approve) {
+      try {
+        show('adminmsg', approve ? 'Approving payment…' : 'Setting payment to Pending…');
+        await apiAdmin('admin_verify_payment', {
+          candidate_id: candidateId,
+          approve: Boolean(approve),
+          status: approve ? 'verified' : 'pending'
+        });
+        show('adminmsg', approve
+          ? 'Updated: Payment Successful (Approved).'
+          : 'Updated: Payment Pending.');
+        await loadAdmin();
+        if (token()) refreshCandidate();
+      } catch (e) {
+        show('adminmsg', e.message);
+      }
+    }
+
+    /* =========================================================
+       ADMIN ATTENDANCE, RESULTS, PUBLISH & PAPER UPLOAD
+       ========================================================= */
+    async function loadAttendance() {
+      try {
+        const dateInput = $('attendanceDate');
+        if (!dateInput.value) dateInput.value = getIndiaToday();
+        const r = await apiAdmin('admin_attendance', { date: dateInput.value });
+        const rows = r.records || r.attendance || [];
+        const present = rows.filter(x => x.status === 'present').length;
+        const absent = rows.filter(x => x.status === 'absent').length;
+        const total = r.total_candidates ?? rows.length;
+        const unmarked = Math.max(0, total - present - absent);
+
+        $('attPresent').textContent = present;
+        $('attAbsent').textContent = absent;
+        $('attTotal').textContent = total;
+        $('attUnmarked').textContent = unmarked;
+
+        $('attendanceRows').innerHTML = rows.map(x => `
+          <div class="rowitem">
+            <div>
+              <b>${esc(x.full_name)}</b><br>
+              <small class="muted">${esc(x.mobile || '')} · Status: <b>${esc((x.status || 'unmarked').toUpperCase())}</b></small>
+            </div>
+            <span class="admin-actions">
+              <button class="btn-approve" onclick="setAdminAttendance('${x.candidate_id || x.id}', 'present')">Present</button>
+              <button class="secondary" onclick="setAdminAttendance('${x.candidate_id || x.id}', 'absent')">Absent</button>
+            </span>
+          </div>
+        `).join('') || '<div class="muted">No attendance records for this date.</div>';
+      } catch (e) {
+        $('attendanceRows').innerHTML = `<div class="muted">${esc(e.message)}</div>`;
+      }
+    }
+
+    async function setAdminAttendance(candidateId, status) {
+      try {
+        await apiAdmin('admin_mark_attendance', {
+          candidate_id: candidateId,
+          date: $('attendanceDate').value || getIndiaToday(),
+          status
+        });
+        show('attendanceMsg', `Attendance updated to ${status.toUpperCase()}.`);
+        await loadAttendance();
+      } catch (e) {
+        show('attendanceMsg', e.message);
+      }
+    }
+
+    async function deleteTodayAttendance() {
+      const btn = $('deleteTodayAttendanceBtn');
+      if (!deleteConfirmPending) {
+        deleteConfirmPending = true;
+        btn.textContent = 'Tap Again to Confirm Delete';
+        setTimeout(() => {
+          deleteConfirmPending = false;
+          btn.textContent = "Delete Today's Attendance";
+        }, 5000);
+        return;
+      }
+      deleteConfirmPending = false;
+      btn.textContent = "Delete Today's Attendance";
+      try {
+        const r = await apiAdmin('admin_delete_attendance', {
+          date: $('attendanceDate').value || getIndiaToday()
+        });
+        show('attendanceMsg', r.message || "Today's attendance deleted.");
+        await loadAttendance();
+      } catch (e) {
+        show('attendanceMsg', e.message);
+      }
+    }
+
+    async function loadPrivateResults() {
+      try {
+        $('privateResultsSummary').textContent = 'Loading private results…';
+        const r = await apiAdmin('admin_result_analysis');
+        const reports = (r.reports || []).slice().sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+
+        $('privateResultsSummary').textContent = `${reports.length} submitted exam report(s) found.`;
+        $('privateResultsRows').innerHTML = reports.map((rep, idx) => `
+          <div class="rowitem">
+            <div>
+              <b>#${idx + 1} ${esc(rep.full_name)}</b>
+              <small class="muted"> (${esc(rep.mobile || '')})</small><br>
+              <small class="muted">
+                Correct: ${rep.correct ?? 0} · Wrong: ${rep.wrong ?? 0} · Unanswered: ${rep.unanswered ?? 0}
+              </small>
+            </div>
+            <b style="color:var(--gold-deep);font-size:18px;">${rep.score ?? 0} / 70</b>
+          </div>
+        `).join('') || '<div class="muted">No exam submissions yet.</div>';
+      } catch (e) {
+        $('privateResultsSummary').textContent = e.message;
+      }
+    }
+
+    async function publish(state) {
+      try {
+        await apiAdmin('admin_publish_results', { published: Boolean(state) });
+        show('adminmsg', state ? 'Results published.' : 'Results unpublished.');
+        await loadAdmin();
+      } catch (e) {
+        show('adminmsg', e.message);
+      }
+    }
+
+    async function uploadPaper() {
+      try {
+        const raw = $('paperjson').value.trim();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          throw Error('Please paste a valid JSON array of questions.');
+        }
+        await apiAdmin('admin_upload_paper', { questions: parsed });
+        show('adminmsg', `Uploaded ${parsed.length} questions successfully.`);
+      } catch (e) {
+        show('adminmsg', e.message);
+      }
+    }
+
+    async function adminLogout() {
+      await sb.auth.signOut();
+      $('adminarea').classList.add('hidden');
+      $('adminlogin').classList.remove('hidden');
+      show('adminmsg', 'Logged out safely.');
+    }
+
+    /* =========================================================
+       INITIALIZATION
+       ========================================================= */
+    (function init() {
+      document.body.classList.add('welcome-open');
+      $('attendanceDate').value = getIndiaToday();
+      loadReferrals();
+      refreshCandidate();
+      startCandidatePolling();
+    })();
+  </script>
+</body>
+</html>
