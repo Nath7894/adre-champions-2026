@@ -325,6 +325,29 @@
       background: #ffffff;
     }
 
+    .pass-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pass-wrap input {
+      padding-right: 68px;
+    }
+
+    .pass-toggle {
+      position: absolute;
+      right: 8px;
+      margin: 0;
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+      background: #f3ece0;
+      color: #5e471b;
+      border: 1px solid #d7c59e;
+      box-shadow: none;
+    }
+
     button {
       border: 0;
       border-radius: 11px;
@@ -1044,7 +1067,7 @@
     </section>
 
     <!-- =========================================================
-         ADMIN CONTROL ROOM OVERLAY
+         ADMIN CONTROL ROOM OVERLAY (EMAIL & PASSWORD ALWAYS ACCESSIBLE)
          ========================================================= -->
     <section class="panel" id="admin">
       <button id="adminPageBack" class="secondary" onclick="closeAdminPage()">← Back to Arena</button>
@@ -1053,24 +1076,38 @@
         <div>
           <div class="eyebrow" style="margin-bottom:4px;">AUTHORISED ACCESS ONLY</div>
           <h2>Admin Control Room</h2>
-          <div class="sub">Manage candidate payments (Approve / Pending), daily attendance, results &amp; mock papers.</div>
+          <div class="sub">Admin sign-in is restricted to the authorised administrator account.</div>
         </div>
         <span class="pill" style="background:#26221a;color:#d4a94e;border-color:#544524;">ADMIN</span>
       </div>
 
-      <div id="adminlogin" class="panel" style="max-width:480px;">
-        <label for="adminemail">Admin email</label>
-        <input id="adminemail" type="email" value="priyunath000@gmail.com">
-        <label for="adminpass">Password</label>
-        <input id="adminpass" type="password" placeholder="Your private admin password">
-        <button class="wide" onclick="adminLogin()">Secure Admin Login</button>
+      <!-- ADMIN EMAIL & PASSWORD SIGN-IN FORM -->
+      <div id="adminlogin" class="panel" style="max-width:480px;margin-bottom:18px;">
+        <h3 style="margin:0 0 4px;font-size:17px;">Administrator Sign In</h3>
+        <p class="muted" style="margin:0 0 10px;font-size:13px;">Enter your admin email and password to unlock controls.</p>
+        <form onsubmit="event.preventDefault(); adminLogin();">
+          <label for="adminemail">Admin email</label>
+          <input id="adminemail" name="email" type="email" autocomplete="username" value="priyunath000@gmail.com" required>
+
+          <label for="adminpass">Password</label>
+          <div class="pass-wrap">
+            <input id="adminpass" name="password" type="password" autocomplete="current-password" placeholder="Your private admin password" required>
+            <button type="button" class="pass-toggle" onclick="toggleAdminPass()">Show</button>
+          </div>
+
+          <button type="submit" class="wide">Secure Admin Login</button>
+          <button type="button" id="resumeAdminSessionBtn" class="secondary wide hidden" onclick="resumeAdminSession()">Continue Saved Admin Session →</button>
+        </form>
       </div>
 
       <div id="adminarea" class="hidden">
         <div class="panel" style="margin-bottom:18px;">
           <div class="rowitem" style="padding-top:0;">
             <b>Candidate &amp; Payment Management</b>
-            <button class="secondary" style="margin-top:0;" onclick="loadAdmin()">↻ Refresh</button>
+            <span class="admin-actions">
+              <button class="secondary" onclick="loadAdmin()">↻ Refresh</button>
+              <button class="dark-btn" onclick="adminLogout()">Log out</button>
+            </span>
           </div>
           <div id="adminstats" class="muted" style="margin:10px 0 12px;font-size:13px;"></div>
           <div id="admincandidates"></div>
@@ -1281,12 +1318,28 @@
     function openAdmin() {
       $('admin').style.display = 'block';
       document.body.classList.add('admin-page');
+      // Always keep Admin email & password form visible when opening Admin Control Room
+      if ($('adminarea').classList.contains('hidden')) {
+        $('adminlogin').classList.remove('hidden');
+      }
       checkExistingAdminSession();
     }
 
     function closeAdminPage() {
       $('admin').style.display = 'none';
       document.body.classList.remove('admin-page');
+    }
+
+    function toggleAdminPass() {
+      const inp = $('adminpass');
+      const btn = inp.nextElementSibling;
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        inp.type = 'password';
+        btn.textContent = 'Show';
+      }
     }
 
     /* =========================================================
@@ -1568,12 +1621,31 @@
     async function checkExistingAdminSession() {
       try {
         const { data: { session } } = await sb.auth.getSession();
-        if (session) {
-          $('adminlogin').classList.add('hidden');
-          $('adminarea').classList.remove('hidden');
-          await loadAdmin();
+        const resumeBtn = $('resumeAdminSessionBtn');
+        if (session && resumeBtn) {
+          resumeBtn.classList.remove('hidden');
+        } else if (resumeBtn) {
+          resumeBtn.classList.add('hidden');
         }
       } catch (_) {}
+    }
+
+    async function resumeAdminSession() {
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        if (!session) throw Error('Session expired. Please sign in with email and password.');
+        const [r] = await Promise.all([
+          apiAdmin('admin_dashboard', {}, session.access_token),
+          loadAttendance()
+        ]);
+        $('adminlogin').classList.add('hidden');
+        $('adminarea').classList.remove('hidden');
+        $('adminmsg').classList.add('hidden');
+        renderAdmin(r);
+      } catch (e) {
+        $('resumeAdminSessionBtn').classList.add('hidden');
+        show('adminmsg', e.message);
+      }
     }
 
     async function adminLogin() {
@@ -1783,6 +1855,7 @@
       await sb.auth.signOut();
       $('adminarea').classList.add('hidden');
       $('adminlogin').classList.remove('hidden');
+      $('resumeAdminSessionBtn').classList.add('hidden');
       show('adminmsg', 'Logged out safely.');
     }
 
