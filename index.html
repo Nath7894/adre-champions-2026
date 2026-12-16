@@ -551,50 +551,71 @@
       border-bottom: 1px solid var(--line);
     }
 
-    .att-sheet-row {
+    /* Classic Attendance Row */
+    .att-classic-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid #e6dcc6;
-      background: #fdfcf9;
+      gap: 12px;
+      padding: 14px 4px;
+      border-bottom: 1px solid var(--line);
     }
 
-    .att-sheet-row.is-present {
-      background: #f0fdf4;
-      border-color: #bbf7d0;
+    .att-classic-row:last-child {
+      border-bottom: 0;
     }
 
-    .att-sheet-row.is-absent {
-      background: #fef2f2;
-      border-color: #fecaca;
+    .att-classic-info {
+      min-width: 0;
+      flex: 1;
     }
 
-    .att-filter-bar {
+    .att-classic-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 3px;
+    }
+
+    .att-classic-meta {
+      font-size: 13px;
+      color: var(--text-muted);
       display: flex;
+      align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
-      margin: 12px 0 14px;
+      gap: 6px;
     }
 
-    .att-filter-btn {
-      margin: 0;
-      padding: 7px 13px;
-      font-size: 12px;
-      border-radius: 999px;
-      background: #f4efe3;
-      color: #5e471b;
-      border: 1px solid #d7c59e;
-      box-shadow: none;
+    .att-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
     }
 
-    .att-filter-btn.active {
-      background: #141414;
-      color: var(--gold);
-      border-color: #141414;
+    .att-dot.absent {
+      background: #ef4444;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.16);
+    }
+
+    .att-dot.present {
+      background: #16a34a;
+      box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.18);
+    }
+
+    .att-classic-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .att-classic-btns button {
+      margin-top: 0;
+      padding: 10px 15px;
+      font-size: 13px;
+      border-radius: 10px;
     }
 
     .admin-actions {
@@ -853,13 +874,13 @@
     #welcomeScreen {
       position: fixed;
       inset: 0;
-      z-index: 60;
+      z-index: 9999;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 22px;
       background: radial-gradient(circle at 50% 18%, #292316 0%, #141414 55%, #0c0c0c 100%);
-      transition: opacity .5s ease, transform .5s ease;
+      transition: opacity .35s ease, transform .35s ease;
     }
 
     #welcomeScreen.leaving {
@@ -935,16 +956,17 @@
       align-items: center;
       justify-content: center;
       gap: 10px;
-      min-width: 170px;
-      padding: 15px 32px;
+      min-width: 185px;
+      padding: 16px 34px;
       margin-top: 0;
       border-radius: 14px;
       background: linear-gradient(180deg, #deb45c 0%, #c49336 100%);
       color: #141414;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 900;
       letter-spacing: .08em;
       box-shadow: 0 10px 26px rgba(212, 169, 78, 0.28);
+      touch-action: manipulation;
     }
 
     .welcome-next-btn:hover {
@@ -967,7 +989,7 @@
     }
   </style>
 </head>
-<body>
+<body class="welcome-open">
 
   <!-- =========================================================
        STICKY HEADER WITH CRISP SVG LOGO & QUICK SWITCHES
@@ -985,10 +1007,10 @@
     </div>
 
     <div class="header-actions">
-      <button class="header-btn" onclick="openMyPerformance()" title="Check Old Marks & Performance">
+      <button type="button" class="header-btn" onclick="openMyPerformance()" title="Check Old Marks & Performance">
         📊 My Marks
       </button>
-      <button id="profileAdmin" class="header-btn" aria-label="Admin Control Room" title="Admin Control Room" onclick="openAdmin()">
+      <button type="button" id="profileAdmin" class="header-btn" aria-label="Admin Control Room" title="Admin Control Room" onclick="openAdmin()">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <circle cx="12" cy="8" r="4"></circle>
           <path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"></path>
@@ -1004,7 +1026,7 @@
   <div id="welcomeScreen">
     <div class="welcome-card">
       <div class="welcome-logo-ring">
-        <img id="welcomeLogoImg" src="logo.png" alt="Axom ExamNest Logo" onerror="showLogoFallback(this)">
+        <img id="welcomeLogoImg" src="logo.png" alt="Axom ExamNest Logo" onerror="this.style.display='none';document.getElementById('welcomeLogoFallback').classList.remove('hidden');">
         <svg id="welcomeLogoFallback" class="hidden" viewBox="0 0 120 120" width="100%" height="100%" aria-label="ADRE Champions 2026 Emblem">
           <defs>
             <radialGradient id="emblemBg" cx="50%" cy="35%" r="65%">
@@ -1023,9 +1045,22 @@
       <div class="welcome-kicker">ADRE CHAMPIONS 2026</div>
       <h1>Welcome to the<br><span>Championship Arena</span></h1>
       <p>Step into the arena of knowledge. Register, compete and rise on the leaderboard.</p>
-      <button class="welcome-next-btn" onclick="enterArena()">NEXT &nbsp;→</button>
+      <button type="button" id="welcomeNextBtn" class="welcome-next-btn" onclick="enterArena()">NEXT &nbsp;→</button>
     </div>
   </div>
+
+  <!-- Immediate fail-safe handler so NEXT button always works instantly -->
+  <script>
+    function enterArena() {
+      var ws = document.getElementById('welcomeScreen');
+      document.body.classList.remove('welcome-open');
+      if (!ws) return;
+      ws.classList.add('leaving');
+      setTimeout(function () {
+        ws.style.display = 'none';
+      }, 340);
+    }
+  </script>
 
   <!-- =========================================================
        STARTING HERO SECTION
@@ -1039,7 +1074,7 @@
       </h1>
       <p class="hero-sub">Challenge your knowledge. Test your speed. Measure your performance.</p>
 
-      <button class="cta-hero-btn" id="heroStartBtn" onclick="handleHeroStart()">
+      <button type="button" class="cta-hero-btn" id="heroStartBtn" onclick="handleHeroStart()">
         <span class="cta-hero-main">START MOCK TEST</span>
         <span class="cta-hero-sub">ENTER THE ARENA &nbsp;→</span>
       </button>
@@ -1172,7 +1207,7 @@
             </div>
 
             <!-- UNIFIED CREATE ACCOUNT / PAYMENT SUCCESSFUL SWITCH -->
-            <button class="wide" id="createAccountBtn" onclick="registerCandidate()">Create Candidate Account</button>
+            <button type="button" class="wide" id="createAccountBtn" onclick="registerCandidate()">Create Candidate Account</button>
           </div>
 
           <!-- TAB 2: LOGIN WITH MOBILE NUMBER TO VIEW OLD MARKS & PERFORMANCE -->
@@ -1183,7 +1218,7 @@
             <label for="loginMobile">Registered 10-digit mobile number</label>
             <input id="loginMobile" inputmode="numeric" maxlength="10" placeholder="Enter your 10-digit mobile number">
 
-            <button class="wide" id="mobileLoginBtn" onclick="loginWithMobile()">Login &amp; View My Old Marks &amp; Performance →</button>
+            <button type="button" class="wide" id="mobileLoginBtn" onclick="loginWithMobile()">Login &amp; View My Old Marks &amp; Performance →</button>
           </div>
 
           <div id="regmsg" class="notice hidden"></div>
@@ -1191,7 +1226,7 @@
 
         <!-- GO TO CANDIDATE EXAM & PERFORMANCE ARENA BUTTON -->
         <div style="text-align:center;margin-top:16px;">
-          <button class="dark-btn wide" id="entryNext" onclick="showDashboard()">OPEN CANDIDATE ARENA &amp; MY MARKS &nbsp;→</button>
+          <button type="button" class="dark-btn wide" id="entryNext" onclick="showDashboard()">OPEN CANDIDATE ARENA &amp; MY MARKS &nbsp;→</button>
         </div>
       </div>
     </div>
@@ -1201,7 +1236,7 @@
          ========================================================= -->
     <div id="dashboardNav" class="hidden">
       <div id="pageNav">
-        <button class="secondary" onclick="showEntry()">← Back to Home</button>
+        <button type="button" class="secondary" onclick="showEntry()">← Back to Home</button>
         <span class="pill">CANDIDATE ARENA</span>
       </div>
     </div>
@@ -1226,7 +1261,7 @@
         </div>
         <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
           <input id="portalMobileInput" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" style="flex:1;min-width:190px;">
-          <button style="margin-top:0;" onclick="quickPortalLogin()">Load My Account</button>
+          <button type="button" style="margin-top:0;" onclick="quickPortalLogin()">Load My Account</button>
         </div>
       </div>
 
@@ -1234,24 +1269,24 @@
 
       <!-- Candidate Portal Payment Status Switch -->
       <div id="candPaymentBox" class="hidden" style="margin:14px 0;">
-        <button id="candPaymentBtn" class="wide" onclick="showEntry()">Payment Pending — Create Candidate Account</button>
+        <button type="button" id="candPaymentBtn" class="wide" onclick="showEntry()">Payment Pending — Create Candidate Account</button>
       </div>
 
-      <!-- DAILY ATTENDANCE CARD -->
+      <!-- DAILY ATTENDANCE CARD (ADMIN APPROVAL REQUIRED RULE) -->
       <div class="panel" id="studentAttendance" style="margin:14px 0;background:#fbf8f0;border-color:#d8c49a;">
         <div class="rowitem" style="border-bottom:0;padding:4px 0;">
           <div>
             <b>Today's Attendance</b><br>
-            <small class="muted">Mark yourself present for today's practice session.</small>
+            <small class="muted">Tap Mark Present to send your attendance request. It counts as Present only after Admin approves.</small>
           </div>
-          <span class="pill" id="studentAttendanceStatus">ABSENT</span>
+          <span class="pill pill-danger" id="studentAttendanceStatus">🔴 ABSENT</span>
         </div>
-        <button id="studentAttendanceButton" class="wide" onclick="markMyAttendance()">Mark Present</button>
+        <button type="button" id="studentAttendanceButton" class="wide" onclick="markMyAttendance()">Mark Present</button>
         <div id="studentAttendanceMsg" class="notice hidden"></div>
       </div>
 
       <!-- BIG GOLD EXAM START BUTTON -->
-      <button id="startbtn" onclick="startExam()" class="cta-hero-btn hidden" style="margin-top:16px;">
+      <button type="button" id="startbtn" onclick="startExam()" class="cta-hero-btn hidden" style="margin-top:16px;">
         <span class="cta-hero-main">START / RESUME MOCK TEST</span>
         <span class="cta-hero-sub">70 QUESTIONS &bull; 60 MINUTES &bull; +1 / −0.25</span>
       </button>
@@ -1266,7 +1301,7 @@
           <span class="timer" id="timer">60:00</span>
         </div>
         <div id="questions"></div>
-        <button onclick="submitExam()" class="cta-hero-btn" style="margin-top:18px;">
+        <button type="button" onclick="submitExam()" class="cta-hero-btn" style="margin-top:18px;">
           <span class="cta-hero-main" style="font-size:18px;">SUBMIT EXAMINATION</span>
           <span class="cta-hero-sub">FINALIZE &amp; RECORD YOUR SCORE</span>
         </button>
@@ -1321,7 +1356,7 @@
          ADMIN CONTROL ROOM OVERLAY
          ========================================================= -->
     <section class="panel" id="admin">
-      <button id="adminPageBack" class="secondary" onclick="closeAdminPage()">← Back to Arena</button>
+      <button type="button" id="adminPageBack" class="secondary" onclick="closeAdminPage()">← Back to Arena</button>
 
       <div class="exam-arena-header" style="margin-bottom:18px;">
         <div>
@@ -1356,8 +1391,8 @@
           <div class="rowitem" style="padding-top:0;">
             <b>Candidate &amp; Payment Management</b>
             <span class="admin-actions">
-              <button class="secondary" onclick="loadAdmin()">↻ Refresh</button>
-              <button class="dark-btn" onclick="adminLogout()">Log out</button>
+              <button type="button" class="secondary" onclick="loadAdmin()">↻ Refresh</button>
+              <button type="button" class="dark-btn" onclick="adminLogout()">Log out</button>
             </span>
           </div>
           <div id="adminstats" class="muted" style="margin:10px 0 12px;font-size:13px;"></div>
@@ -1369,7 +1404,7 @@
           <div class="rowitem" style="border-bottom:0;padding:4px 0;">
             <div>
               <b>Private Daily Attendance Sheet</b><br>
-              <small class="muted">Complete candidate attendance list · All registered names remain on the sheet</small>
+              <small class="muted">Remains Absent until Admin taps Present · All candidate names stay on sheet</small>
             </div>
             <span class="pill">ATTENDANCE SHEET</span>
           </div>
@@ -1386,19 +1421,11 @@
             <div class="challenge-card"><div class="challenge-value green" id="attPresent">0</div><div class="challenge-label">Present</div></div>
             <div class="challenge-card"><div class="challenge-value crimson" id="attAbsent">0</div><div class="challenge-label">Absent</div></div>
             <div class="challenge-card"><div class="challenge-value" id="attTotal">0</div><div class="challenge-label">Total Sheet</div></div>
-            <div class="challenge-card"><div class="challenge-value" id="attUnmarked">0</div><div class="challenge-label">Not marked</div></div>
-          </div>
-
-          <!-- FILTER SWITCHES FOR ATTENDANCE SHEET -->
-          <div class="att-filter-bar" id="attFilterBar">
-            <button type="button" class="att-filter-btn active" data-filter="all" onclick="setAttendanceFilter('all')">All Names (0)</button>
-            <button type="button" class="att-filter-btn" data-filter="present" onclick="setAttendanceFilter('present')">✓ Present Only (0)</button>
-            <button type="button" class="att-filter-btn" data-filter="absent" onclick="setAttendanceFilter('absent')">✕ Absent (0)</button>
-            <button type="button" class="att-filter-btn" data-filter="unmarked" onclick="setAttendanceFilter('unmarked')">Not Marked (0)</button>
+            <div class="challenge-card"><div class="challenge-value" id="attRequested">0</div><div class="challenge-label">Requested</div></div>
           </div>
 
           <div id="attendanceRows" class="list"><div class="muted">Loading attendance sheet…</div></div>
-          <button id="deleteTodayAttendanceBtn" class="secondary" onclick="deleteTodayAttendance()">Delete Today's Attendance</button>
+          <button type="button" id="deleteTodayAttendanceBtn" class="secondary" onclick="deleteTodayAttendance()">Delete Today's Attendance</button>
           <div id="attendanceMsg" class="notice hidden"></div>
         </section>
 
@@ -1409,7 +1436,7 @@
               <b>Private Exam Results &amp; Analysis</b><br>
               <small class="muted">Admin-only · Scores, marks and question-wise answers</small>
             </div>
-            <button class="secondary" style="margin-top:0;" onclick="loadPrivateResults()">View Results</button>
+            <button type="button" class="secondary" style="margin-top:0;" onclick="loadPrivateResults()">View Results</button>
           </div>
           <div id="privateResultsSummary" class="muted">Tap View Results to load candidate performance.</div>
           <div id="privateResultsRows" class="list"></div>
@@ -1420,16 +1447,16 @@
           <div class="rowitem" style="padding-top:0;">
             <b>Publish Results</b>
             <span class="admin-actions">
-              <button class="secondary" onclick="publish(true)">Publish</button>
-              <button class="secondary" onclick="publish(false)">Unpublish</button>
+              <button type="button" class="secondary" onclick="publish(true)">Publish</button>
+              <button type="button" class="secondary" onclick="publish(false)">Unpublish</button>
             </span>
           </div>
 
           <label for="paperjson">New ADRE mock paper · 70 questions · 60 minutes · +1 / −0.25</label>
           <textarea id="paperjson" rows="5" placeholder='[ {"section":"GK","question_en":"...","options":["A","B","C","D"],"correct_option":0} ]'></textarea>
           <div class="admin-actions" style="margin-top:12px;">
-            <button class="secondary" onclick="uploadPaper()">Upload / Replace 70 Questions</button>
-            <button class="dark-btn" onclick="adminLogout()">Log out</button>
+            <button type="button" onclick="uploadPaper()">Upload / Replace 70 Questions</button>
+            <button type="button" class="dark-btn" onclick="adminLogout()">Log out</button>
           </div>
         </section>
       </div>
@@ -1456,7 +1483,7 @@
     const SUPABASE_URL = 'https://yhbqykgxsbygxvdgjqct.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_uDyebHelI3Hv-s8RES5Csg_wih4PrHG';
     const API = SUPABASE_URL + '/functions/v1/championship-api';
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
     let currentCandidate = null;
     let attempt = null;
@@ -1465,308 +1492,660 @@
     let candidatePoll = null;
     let deleteConfirmPending = false;
     let adminCandidatesCache = [];
-    let currentAttendanceSheet = [];
-    let attendanceFilterMode = 'all';
+    let adminDashboardRaw = null;
 
     const $ = id => document.getElementById(id);
-    const token = () => localStorage.getItem('adre_candidate_token');
 
+    /* =========================================================
+       UTILITY HELPERS
+       ========================================================= */
     function esc(s) {
       return String(s ?? '').replace(/[&<>"']/g, c => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
       }[c]));
     }
 
-    function show(id, msg) {
+    function show(id, text) {
       const el = $(id);
       if (!el) return;
-      el.textContent = msg;
+      el.textContent = text;
       el.classList.remove('hidden');
     }
 
-    function handleQrError(imgEl) {
-      if (!imgEl.dataset.triedFallback) {
-        imgEl.dataset.triedFallback = '1';
-        imgEl.src = 'qr.png';
+    function hide(id) {
+      const el = $(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function handleQrError(img) {
+      if (img.dataset.fallbackStep !== '1') {
+        img.dataset.fallbackStep = '1';
+        img.src = 'qr.png';
         return;
       }
-      imgEl.classList.add('hidden');
+      img.classList.add('hidden');
       const fallback = $('qrFallbackSvg');
       if (fallback) fallback.classList.remove('hidden');
     }
 
-    function showLogoFallback(imgEl) {
-      imgEl.classList.add('hidden');
-      const fallback = $('welcomeLogoFallback');
-      if (fallback) fallback.classList.remove('hidden');
-    }
-
-    function enterArena() {
-      const ws = $('welcomeScreen');
-      if (!ws) return;
-      ws.classList.add('leaving');
-      document.body.classList.remove('welcome-open');
-      setTimeout(() => {
-        ws.style.display = 'none';
-      }, 500);
-    }
-
     function getIndiaToday() {
-      const parts = new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'Asia/Kolkata',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit'
-      }).formatToParts(new Date());
-      const y = parts.find(p => p.type === 'year').value;
-      const m = parts.find(p => p.type === 'month').value;
-      const d = parts.find(p => p.type === 'day').value;
-      return `${y}-${m}-${d}`;
-    }
-
-    function formatIndiaDateTime(isoStr) {
       try {
-        return new Intl.DateTimeFormat('en-IN', {
+        const parts = new Intl.DateTimeFormat('en-CA', {
           timeZone: 'Asia/Kolkata',
-          day: '2-digit',
-          month: 'short',
           year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit'
-        }).format(isoStr ? new Date(isoStr) : new Date());
+          month: '2-digit',
+          day: '2-digit'
+        }).formatToParts(new Date());
+        const map = {};
+        parts.forEach(p => { map[p.type] = p.value; });
+        return `${map.year}-${map.month}-${map.day}`;
       } catch (_) {
-        return new Date().toLocaleDateString();
+        return new Date().toISOString().slice(0, 10);
       }
     }
 
-    async function api(action, data = {}) {
-      const r = await fetch(API, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'apikey': SUPABASE_KEY },
-        body: JSON.stringify({ action, ...data })
-      });
-      const j = await r.json();
-      if (!r.ok) throw Error(j.error || 'Request failed');
-      return j;
+    function token() {
+      return localStorage.getItem('adre_candidate_token') || '';
     }
 
-    async function apiAdmin(action, data = {}, jwt) {
-      const { data: { session } } = await sb.auth.getSession();
-      const r = await fetch(API, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': SUPABASE_KEY,
-          'Authorization': 'Bearer ' + (jwt || session?.access_token || '')
-        },
-        body: JSON.stringify({ action, ...data })
-      });
-      const j = await r.json();
-      if (!r.ok) throw Error(j.error || 'Admin action failed');
-      return j;
+    function setToken(t) {
+      if (t) localStorage.setItem('adre_candidate_token', t);
+      else localStorage.removeItem('adre_candidate_token');
     }
 
-    /* =========================================================
-       PERSISTENT PER-MOBILE STORAGE & EXAM PERFORMANCE ARCHIVE
-       ========================================================= */
-    function getMobileDirectory() {
+    function saveLocalCandidateProfile(cand) {
+      if (!cand || !cand.mobile) return;
       try {
-        return JSON.parse(localStorage.getItem('adre_mobile_directory') || '{}');
+        const map = JSON.parse(localStorage.getItem('adre_saved_profiles') || '{}');
+        map[String(cand.mobile)] = cand;
+        localStorage.setItem('adre_saved_profiles', JSON.stringify(map));
+        localStorage.setItem('adre_last_mobile', String(cand.mobile));
+      } catch (_) {}
+    }
+
+    function getLocalCandidateProfile(mobile) {
+      try {
+        const map = JSON.parse(localStorage.getItem('adre_saved_profiles') || '{}');
+        return map[String(mobile)] || null;
       } catch (_) {
-        return {};
+        return null;
       }
     }
 
-    function saveMobileDirectoryEntry(mobile, info) {
-      if (!mobile) return;
-      const dir = getMobileDirectory();
-      dir[mobile] = { ...(dir[mobile] || {}), ...info };
-      localStorage.setItem('adre_mobile_directory', JSON.stringify(dir));
-    }
-
-    function getArchiveKey(mobile) {
-      return `adre_exam_archive_${mobile || 'guest'}`;
-    }
-
-    function getLocalExamArchive(mobile) {
+    function getLocalHistory(mobile) {
       if (!mobile) return [];
       try {
-        return JSON.parse(localStorage.getItem(getArchiveKey(mobile)) || '[]');
+        const arr = JSON.parse(localStorage.getItem(`adre_history_${mobile}`) || '[]');
+        return Array.isArray(arr) ? arr : [];
       } catch (_) {
         return [];
       }
     }
 
-    function saveExamRecordToArchive(mobile, record) {
+    function saveLocalHistoryRecord(mobile, record) {
       if (!mobile || !record) return;
-      const list = getLocalExamArchive(mobile);
-      const existingIdx = list.findIndex(x => String(x.attempt_id) === String(record.attempt_id));
-      if (existingIdx >= 0) {
-        list[existingIdx] = { ...list[existingIdx], ...record };
+      try {
+        const list = getLocalHistory(mobile);
+        const key = String(record.id || record.submitted_at || Date.now());
+        const idx = list.findIndex(x => String(x.id || x.submitted_at) === key);
+        if (idx >= 0) list[idx] = { ...list[idx], ...record };
+        else list.unshift(record);
+        localStorage.setItem(`adre_history_${mobile}`, JSON.stringify(list));
+      } catch (_) {}
+    }
+
+    function hasCandidateAttendanceRequested(mobile, dateStr) {
+      if (!mobile) return false;
+      return localStorage.getItem(`adre_att_req_${mobile}_${dateStr}`) === '1';
+    }
+
+    function setCandidateAttendanceRequested(mobile, dateStr, flag) {
+      if (!mobile) return;
+      const k = `adre_att_req_${mobile}_${dateStr}`;
+      if (flag) localStorage.setItem(k, '1');
+      else localStorage.removeItem(k);
+    }
+
+    /* =========================================================
+       API HELPERS
+       ========================================================= */
+    async function api(action, body = {}) {
+      const headers = {
+        'Content-Type': 'application/json',
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY
+      };
+      const t = token();
+      if (t) headers['x-candidate-token'] = t;
+
+      const res = await fetch(API, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ action, candidate_token: t || undefined, ...body })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.error) {
+        throw new Error(data.error || `Request failed (${res.status})`);
+      }
+      return data;
+    }
+
+    async function apiAdmin(action, body = {}) {
+      let accessToken = SUPABASE_KEY;
+      if (sb) {
+        const { data } = await sb.auth.getSession();
+        if (data?.session?.access_token) {
+          accessToken = data.session.access_token;
+        }
+      }
+      const res = await fetch(API, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + accessToken
+        },
+        body: JSON.stringify({ action, ...body })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.error) {
+        throw new Error(data.error || `Admin action failed (${res.status})`);
+      }
+      return data;
+    }
+
+    /* =========================================================
+       NAVIGATION & VIEW SWITCHING
+       ========================================================= */
+    function showEntry() {
+      document.body.classList.remove('admin-page');
+      $('admin').style.display = 'none';
+      $('candidate').style.display = 'none';
+      $('leaderboards').style.display = 'none';
+      $('dashboardNav').classList.add('hidden');
+      $('entryHero').classList.remove('hidden');
+      $('entryBody').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showDashboard() {
+      document.body.classList.remove('admin-page');
+      $('admin').style.display = 'none';
+      $('entryHero').classList.add('hidden');
+      $('entryBody').classList.add('hidden');
+      $('dashboardNav').classList.remove('hidden');
+      $('candidate').style.display = 'block';
+      $('leaderboards').style.display = 'grid';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      refreshCandidate();
+      loadReferrals();
+    }
+
+    function openMyPerformance() {
+      showDashboard();
+      setTimeout(() => {
+        const sec = $('myPerformanceSection');
+        if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+      }, 150);
+    }
+
+    function handleHeroStart() {
+      if (currentCandidate && currentCandidate.payment_status === 'verified') {
+        showDashboard();
       } else {
-        list.unshift(record);
+        const el = $('journeySection');
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
       }
-      localStorage.setItem(getArchiveKey(mobile), JSON.stringify(list));
     }
 
-    function mergeServerAndLocalHistory(mobile, serverAttempts = []) {
-      const localList = getLocalExamArchive(mobile);
-      const mergedMap = new Map();
-
-      localList.forEach(item => {
-        mergedMap.set(String(item.attempt_id), item);
-      });
-
-      (serverAttempts || []).forEach((srv, idx) => {
-        const id = String(srv.id || srv.attempt_id || `srv_${idx}`);
-        const prev = mergedMap.get(id) || {};
-        const totalQ = srv.total_questions ?? prev.total_questions ?? 70;
-        const correct = srv.correct ?? srv.correct_count ?? prev.correct ?? null;
-        const wrong = srv.wrong ?? srv.wrong_count ?? prev.wrong ?? null;
-        const unanswered = srv.unanswered ?? srv.unanswered_count ?? prev.unanswered ??
-          (correct !== null && wrong !== null ? Math.max(0, totalQ - correct - wrong) : null);
-
-        mergedMap.set(id, {
-          ...prev,
-          attempt_id: id,
-          submitted_at: srv.submitted_at || srv.finished_at || srv.created_at || prev.submitted_at || new Date().toISOString(),
-          score: srv.score ?? prev.score ?? 0,
-          total_questions: totalQ,
-          correct,
-          wrong,
-          unanswered,
-          questions_review: srv.analysis || srv.questions || prev.questions_review || []
-        });
-      });
-
-      const finalArr = Array.from(mergedMap.values()).sort(
-        (a, b) => new Date(b.submitted_at || 0).getTime() - new Date(a.submitted_at || 0).getTime()
-      );
-
-      if (mobile && finalArr.length > 0) {
-        localStorage.setItem(getArchiveKey(mobile), JSON.stringify(finalArr));
+    function switchAuthTab(tab) {
+      if (tab === 'login') {
+        $('tabLoginBtn').classList.add('active');
+        $('tabRegisterBtn').classList.remove('active');
+        $('registerPane').classList.add('hidden');
+        $('loginPane').classList.remove('hidden');
+      } else {
+        $('tabRegisterBtn').classList.add('active');
+        $('tabLoginBtn').classList.remove('active');
+        $('loginPane').classList.add('hidden');
+        $('registerPane').classList.remove('hidden');
       }
-      return finalArr;
     }
 
-    function renderCandidatePerformanceHistory(mobile, serverAttempts = []) {
-      const records = mergeServerAndLocalHistory(mobile, serverAttempts);
-      const listEl = $('myHistoryList');
+    /* =========================================================
+       REFERRALS & PUBLIC LEADERBOARD
+       ========================================================= */
+    async function loadReferrals() {
+      const refSelect = $('referral');
+      const refBox = $('referrals');
+      const actions = ['public_referrals', 'get_referrals', 'referrals'];
+      let list = [];
 
-      $('perfTotalExams').textContent = records.length;
+      for (const act of actions) {
+        try {
+          const r = await api(act);
+          list = r.referrals || r.candidates || r.list || (Array.isArray(r) ? r : []);
+          if (Array.isArray(list)) break;
+        } catch (_) {}
+      }
 
-      if (records.length === 0) {
-        $('perfBestScore').textContent = '—';
-        $('perfAvgAccuracy').textContent = '—';
-        listEl.innerHTML = `<div class="muted">${
-          mobile
-            ? 'No completed exam attempts found yet for this mobile number. Once you submit an exam, your marks & performance will stay saved here forever.'
-            : 'Login with your 10-digit mobile number to view your previous marks and performance report.'
-        }</div>`;
+      if (!list.length && sb) {
+        try {
+          const { data } = await sb
+            .from('candidates')
+            .select('id, full_name, payment_status, referral_count')
+            .eq('payment_status', 'verified');
+          if (Array.isArray(data)) list = data;
+        } catch (_) {}
+      }
+
+      if (refSelect) {
+        const prev = refSelect.value;
+        refSelect.innerHTML = '<option value="">No referral</option>' + list.map(c =>
+          `<option value="${esc(c.id || c.full_name)}">${esc(c.full_name)}</option>`
+        ).join('');
+        if (prev) refSelect.value = prev;
+      }
+
+      if (refBox) {
+        const topRefs = list
+          .filter(c => (c.referral_count ?? c.stars ?? 0) > 0)
+          .sort((a, b) => (b.referral_count ?? b.stars ?? 0) - (a.referral_count ?? a.stars ?? 0));
+        refBox.innerHTML = topRefs.map(c => `
+          <div class="rowitem">
+            <b>${esc(c.full_name)}</b>
+            <span class="pill">⭐ ${c.referral_count ?? c.stars ?? 0}</span>
+          </div>
+        `).join('') || '<div class="muted">No verified referrals yet.</div>';
+      }
+    }
+
+    /* =========================================================
+       CANDIDATE REGISTRATION, LOGIN & PAYMENT STATUS SWITCHES
+       ========================================================= */
+    function updatePaymentUI(cand) {
+      const isVerified = cand && cand.payment_status === 'verified';
+      const createBtn = $('createAccountBtn');
+      const regBadge = $('regPaymentBadge');
+      const regBanner = $('regPaymentBanner');
+      const regBannerText = $('regPaymentBannerText');
+      const regBannerTag = $('regPaymentBannerTag');
+      const candPill = $('candPaymentPill');
+      const candBox = $('candPaymentBox');
+      const candBtn = $('candPaymentBtn');
+
+      if (!cand) {
+        if (regBadge) regBadge.classList.add('hidden');
+        if (regBanner) regBanner.classList.add('hidden');
+        if (createBtn) {
+          createBtn.classList.remove('btn-success');
+          createBtn.textContent = 'Create Candidate Account';
+        }
+        if (candPill) candPill.classList.add('hidden');
+        if (candBox) candBox.classList.add('hidden');
         return;
       }
 
-      const bestScore = Math.max(...records.map(r => Number(r.score ?? 0)));
-      $('perfBestScore').textContent = `${bestScore} / 70`;
+      if (regBadge) {
+        regBadge.classList.remove('hidden', 'pill-pending', 'pill-success');
+        regBadge.classList.add(isVerified ? 'pill-success' : 'pill-pending');
+        regBadge.textContent = isVerified ? 'PAYMENT SUCCESSFUL' : 'PAYMENT PENDING';
+      }
 
-      const accuracies = records.map(r => {
-        const attempted = (Number(r.correct || 0) + Number(r.wrong || 0));
-        if (attempted > 0 && r.correct !== null) {
-          return Math.round((Number(r.correct) / attempted) * 100);
+      if (regBanner) {
+        regBanner.classList.remove('hidden', 'pending', 'success');
+        regBanner.classList.add(isVerified ? 'success' : 'pending');
+        regBannerText.textContent = isVerified
+          ? `Payment Successful — ${cand.full_name} is verified for the Exam!`
+          : `Payment Pending — ${cand.full_name}, waiting for Admin verification.`;
+        regBannerTag.className = 'pill ' + (isVerified ? 'pill-success' : 'pill-pending');
+        regBannerTag.textContent = isVerified ? 'Payment Successful' : 'Payment Pending';
+      }
+
+      if (createBtn) {
+        if (isVerified) {
+          createBtn.classList.add('btn-success');
+          createBtn.textContent = '✓ Payment Successful';
+        } else {
+          createBtn.classList.remove('btn-success');
+          createBtn.textContent = 'Create Candidate Account';
         }
-        return Math.max(0, Math.round((Number(r.score || 0) / (r.total_questions || 70)) * 100));
-      });
-      const avgAcc = accuracies.length
-        ? Math.round(accuracies.reduce((a, b) => a + b, 0) / accuracies.length)
-        : 0;
-      $('perfAvgAccuracy').textContent = `${avgAcc}%`;
+      }
 
-      listEl.innerHTML = records.map((rec, i) => {
-        const examNum = records.length - i;
-        const score = Number(rec.score ?? 0);
-        const total = Number(rec.total_questions || 70);
-        const pct = Math.max(0, Math.min(100, Math.round((score / total) * 100)));
-        const hasBreakdown = rec.correct !== null && rec.correct !== undefined;
-        const reviewList = rec.questions_review || [];
+      if (candPill) {
+        candPill.classList.remove('hidden', 'pill-pending', 'pill-success');
+        candPill.classList.add(isVerified ? 'pill-success' : 'pill-pending');
+        candPill.textContent = isVerified ? '✓ PAYMENT SUCCESSFUL' : 'PAYMENT PENDING';
+      }
 
-        const sectionStats = {};
-        reviewList.forEach(q => {
-          const sec = q.section || 'General';
-          if (!sectionStats[sec]) sectionStats[sec] = { total: 0, answered: 0, correct: 0 };
-          sectionStats[sec].total += 1;
-          if (q.selected_option !== null && q.selected_option !== undefined) sectionStats[sec].answered += 1;
-          if (q.is_correct === true) sectionStats[sec].correct += 1;
+      if (candBox && candBtn) {
+        candBox.classList.remove('hidden');
+        if (isVerified) {
+          candBtn.classList.add('btn-success');
+          candBtn.textContent = '✓ Payment Successful';
+          candBtn.onclick = null;
+        } else {
+          candBtn.classList.remove('btn-success');
+          candBtn.textContent = 'Payment Pending — Create Candidate Account';
+          candBtn.onclick = () => showEntry();
+        }
+      }
+    }
+
+    async function registerCandidate() {
+      try {
+        const full_name = $('name').value.trim();
+        const mobile = $('mobile').value.replace(/\D/g, '');
+        const referred_by = $('referral').value || null;
+
+        if (!full_name) throw new Error('Please enter your full name.');
+        if (mobile.length !== 10) throw new Error('Please enter a valid 10-digit mobile number.');
+
+        const btn = $('createAccountBtn');
+        btn.disabled = true;
+        btn.textContent = 'Creating Candidate Account…';
+
+        const r = await api('register_candidate', {
+          full_name,
+          mobile,
+          referred_by
         });
 
-        const sectionHtml = Object.keys(sectionStats).length
-          ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-              ${Object.entries(sectionStats).map(([sec, st]) =>
-                `<span class="pill">${esc(sec)}: ${st.correct > 0 ? `${st.correct}/${st.total} Correct` : `${st.answered}/${st.total} Attempted`}</span>`
-              ).join('')}
-            </div>`
-          : '';
+        if (r.candidate_token) setToken(r.candidate_token);
+        const cand = r.candidate || {
+          id: r.candidate_id || mobile,
+          full_name,
+          mobile,
+          payment_status: r.payment_status || 'pending'
+        };
+        currentCandidate = cand;
+        saveLocalCandidateProfile(cand);
+        updatePaymentUI(cand);
 
-        const drawerId = `reviewDrawer_${i}`;
+        show('regmsg', cand.payment_status === 'verified'
+          ? `Welcome ${cand.full_name}! Payment Successful.`
+          : `Account created for ${cand.full_name}! Status: Payment Pending (auto-updates once Admin verifies ₹10 payment).`
+        );
+        await refreshCandidate();
+      } catch (e) {
+        show('regmsg', e.message);
+        updatePaymentUI(currentCandidate);
+      } finally {
+        $('createAccountBtn').disabled = false;
+      }
+    }
+
+    async function performMobileLookup(rawMobile, msgTargetId) {
+      const mobile = String(rawMobile || '').replace(/\D/g, '');
+      if (mobile.length !== 10) {
+        throw new Error('Please enter a valid 10-digit mobile number.');
+      }
+
+      let foundCand = null;
+      let foundToken = '';
+      let backendHistory = [];
+
+      const lookupActions = ['candidate_login_mobile', 'login_candidate', 'lookup_candidate', 'candidate_by_mobile'];
+      for (const act of lookupActions) {
+        try {
+          const r = await api(act, { mobile });
+          if (r.candidate_token) foundToken = r.candidate_token;
+          if (r.candidate) {
+            foundCand = r.candidate;
+            backendHistory = r.attempts || r.history || r.results || [];
+            break;
+          }
+        } catch (_) {}
+      }
+
+      if (!foundCand && sb) {
+        try {
+          const { data } = await sb
+            .from('candidates')
+            .select('*')
+            .eq('mobile', mobile)
+            .maybeSingle();
+          if (data) {
+            foundCand = data;
+            if (data.access_token) foundToken = data.access_token;
+          }
+        } catch (_) {}
+      }
+
+      if (!foundCand) {
+        foundCand = getLocalCandidateProfile(mobile);
+      }
+
+      if (!foundCand) {
+        const localHist = getLocalHistory(mobile);
+        if (localHist.length > 0) {
+          foundCand = {
+            id: mobile,
+            full_name: localHist[0].full_name || 'Candidate',
+            mobile,
+            payment_status: 'verified'
+          };
+        }
+      }
+
+      if (!foundCand) {
+        throw new Error('No candidate account found for this mobile number. Please register first.');
+      }
+
+      if (foundToken) setToken(foundToken);
+      currentCandidate = foundCand;
+      saveLocalCandidateProfile(foundCand);
+
+      if (Array.isArray(backendHistory)) {
+        backendHistory.forEach(item => saveLocalHistoryRecord(mobile, item));
+      }
+
+      if (msgTargetId) {
+        show(msgTargetId, `Welcome back, ${foundCand.full_name}! Loading your saved marks & performance…`);
+      }
+
+      showDashboard();
+    }
+
+    async function loginWithMobile() {
+      try {
+        await performMobileLookup($('loginMobile').value, 'regmsg');
+      } catch (e) {
+        show('regmsg', e.message);
+      }
+    }
+
+    async function quickPortalLogin() {
+      try {
+        await performMobileLookup($('portalMobileInput').value, 'candstatus');
+      } catch (e) {
+        show('candstatus', e.message);
+      }
+    }
+
+    /* =========================================================
+       CANDIDATE STATUS, ATTENDANCE & PERMANENT PAST PERFORMANCE
+       ========================================================= */
+    async function refreshCandidate() {
+      const t = token();
+      const lastMob = localStorage.getItem('adre_last_mobile') || '';
+      if (!currentCandidate && lastMob) {
+        currentCandidate = getLocalCandidateProfile(lastMob);
+      }
+
+      if (t) {
+        try {
+          const r = await api('candidate_status');
+          if (r.candidate) {
+            currentCandidate = { ...(currentCandidate || {}), ...r.candidate };
+            saveLocalCandidateProfile(currentCandidate);
+          }
+          const remoteAttempts = r.attempts || r.history || r.past_attempts || [];
+          if (Array.isArray(remoteAttempts) && currentCandidate?.mobile) {
+            remoteAttempts.forEach(a => saveLocalHistoryRecord(currentCandidate.mobile, a));
+          }
+        } catch (_) {}
+      }
+
+      updatePaymentUI(currentCandidate);
+
+      if (!currentCandidate) {
+        $('candHeaderSub').textContent = 'Login with your mobile number to take exams & view all past marks.';
+        $('candstatus').textContent = 'Register or login with your mobile number to access your dashboard & old marks.';
+        $('startbtn').classList.add('hidden');
+        renderCandidateHistory(null);
+        return;
+      }
+
+      const isVerified = currentCandidate.payment_status === 'verified';
+      $('candHeaderSub').textContent = `${currentCandidate.full_name} • ${currentCandidate.mobile}`;
+      if ($('portalMobileInput') && !$('portalMobileInput').value) {
+        $('portalMobileInput').value = currentCandidate.mobile;
+      }
+
+      $('candstatus').textContent = isVerified
+        ? `Welcome ${currentCandidate.full_name} (${currentCandidate.mobile}) — Payment Successful! You can start your mock exam or review your past marks below.`
+        : `Welcome ${currentCandidate.full_name} (${currentCandidate.mobile}) — Payment Pending. Once Admin approves your ₹10 fee, the exam button unlocks automatically.`;
+
+      if (isVerified) $('startbtn').classList.remove('hidden');
+      else $('startbtn').classList.add('hidden');
+
+      // Attendance status display (remains Absent until Admin approves)
+      const today = getIndiaToday();
+      const attStatus = currentCandidate.attendance_status || 'absent';
+      const attMarkedBy = currentCandidate.attendance_marked_by || '';
+      const isAdminApprovedPresent = attStatus === 'present' && attMarkedBy !== 'candidate';
+      const isRequested = !isAdminApprovedPresent && (
+        attStatus === 'requested' || attStatus === 'pending' ||
+        (attStatus === 'present' && attMarkedBy === 'candidate') ||
+        hasCandidateAttendanceRequested(currentCandidate.mobile, today)
+      );
+
+      const attPill = $('studentAttendanceStatus');
+      const attBtn = $('studentAttendanceButton');
+      if (isAdminApprovedPresent) {
+        attPill.className = 'pill pill-success';
+        attPill.textContent = '🟢 PRESENT (Approved)';
+        attBtn.disabled = true;
+        attBtn.textContent = '✓ Marked Present by Admin';
+      } else if (isRequested) {
+        attPill.className = 'pill pill-danger';
+        attPill.textContent = '🔴 ABSENT (Waiting for Admin)';
+        attBtn.disabled = false;
+        attBtn.textContent = 'Request Sent — Waiting for Admin Approval';
+      } else {
+        attPill.className = 'pill pill-danger';
+        attPill.textContent = '🔴 ABSENT';
+        attBtn.disabled = false;
+        attBtn.textContent = 'Mark Present';
+      }
+
+      renderCandidateHistory(currentCandidate.mobile);
+    }
+
+    async function markMyAttendance() {
+      try {
+        if (!currentCandidate) {
+          throw new Error('Please register or login with your mobile number first.');
+        }
+        const today = getIndiaToday();
+        const attActions = ['mark_attendance', 'candidate_mark_attendance', 'request_attendance'];
+        for (const act of attActions) {
+          try {
+            await api(act, {
+              candidate_id: currentCandidate.id,
+              mobile: currentCandidate.mobile,
+              date: today,
+              attendance_date: today,
+              status: 'requested'
+            });
+            break;
+          } catch (_) {}
+        }
+        setCandidateAttendanceRequested(currentCandidate.mobile, today, true);
+        show('studentAttendanceMsg', 'Attendance request sent! Status remains Absent until Admin taps Present.');
+        await refreshCandidate();
+      } catch (e) {
+        show('studentAttendanceMsg', e.message);
+      }
+    }
+
+    function renderCandidateHistory(mobile) {
+      const list = mobile ? getLocalHistory(mobile) : [];
+      $('perfTotalExams').textContent = list.length;
+
+      if (!list.length) {
+        $('perfBestScore').textContent = '—';
+        $('perfAvgAccuracy').textContent = '—';
+        $('myHistoryList').innerHTML = mobile
+          ? '<div class="muted">No completed exams recorded yet for this mobile number. Once you submit a mock exam, your marks & full performance presentation will stay saved here permanently.</div>'
+          : '<div class="muted">Login with your mobile number to view your previous marks and performance report.</div>';
+        return;
+      }
+
+      const scores = list.map(x => Number(x.score ?? 0));
+      const best = Math.max(...scores);
+      const accuracies = list.map(x => {
+        const tot = Number(x.total_questions || 70);
+        const corr = Number(x.correct || 0);
+        return tot > 0 ? Math.round((corr / tot) * 100) : 0;
+      });
+      const avgAcc = Math.round(accuracies.reduce((a, b) => a + b, 0) / accuracies.length);
+
+      $('perfBestScore').textContent = `${best} / 70`;
+      $('perfAvgAccuracy').textContent = `${avgAcc}%`;
+
+      $('myHistoryList').innerHTML = list.map((item, idx) => {
+        const totalQ = Number(item.total_questions || 70);
+        const correct = Number(item.correct ?? 0);
+        const wrong = Number(item.wrong ?? 0);
+        const unanswered = Number(item.unanswered ?? Math.max(0, totalQ - correct - wrong));
+        const acc = totalQ > 0 ? Math.round((correct / totalQ) * 100) : 0;
+        const when = item.submitted_at ? new Date(item.submitted_at).toLocaleString('en-IN') : `Attempt #${list.length - idx}`;
+        const qList = Array.isArray(item.questions) ? item.questions : [];
+        const drawerId = `candHistDrawer_${idx}`;
 
         return `
           <div class="attempt-card">
             <div class="attempt-head">
               <div>
-                <b style="font-size:16px;">Exam Attempt #${examNum}</b>
-                <span class="pill" style="margin-left:6px;">SAVED REPORT</span><br>
-                <small class="muted">Submitted: ${esc(formatIndiaDateTime(rec.submitted_at))}</small>
+                <b style="font-size:15px;">Mock Exam #${list.length - idx}</b>
+                <div class="muted" style="font-size:12px;">${esc(when)}</div>
               </div>
-              <div class="attempt-score-box">${score} / ${total}</div>
+              <div class="attempt-score-box">${esc(item.score ?? 0)} / ${totalQ}</div>
             </div>
 
             <div class="progress-track">
-              <div class="progress-fill" style="width:${pct}%;"></div>
+              <div class="progress-fill" style="width:${Math.min(100, Math.max(4, acc))}%"></div>
             </div>
 
             <div class="stat-pills">
-              <span class="pill">Score: ${pct}%</span>
-              ${hasBreakdown ? `
-                <span class="pill pill-success">✓ Correct: ${rec.correct}</span>
-                <span class="pill pill-danger">✕ Wrong: ${rec.wrong ?? 0}</span>
-                <span class="pill">Unanswered: ${rec.unanswered ?? 0}</span>
-              ` : `
-                <span class="pill">Attempted: ${rec.answered_count ?? reviewList.filter(x => x.selected_option !== null && x.selected_option !== undefined).length} / ${total}</span>
-              `}
+              <span class="pill pill-success">✓ Correct: ${correct}</span>
+              <span class="pill pill-danger">✕ Wrong: ${wrong}</span>
+              <span class="pill">Unanswered: ${unanswered}</span>
+              <span class="pill pill-pending">Accuracy: ${acc}%</span>
             </div>
 
-            ${reviewList.length > 0 ? `
-              <button type="button" class="secondary" style="margin-top:4px;padding:8px 13px;font-size:12px;" onclick="toggleReviewDrawer('${drawerId}', this)">
-                View Question-Wise Presentation (${reviewList.length} Qs) ▾
+            ${qList.length > 0 ? `
+              <button type="button" class="secondary" style="margin-top:6px;padding:7px 12px;font-size:12px;" onclick="toggleReviewDrawer('${drawerId}', this)">
+                View Question-by-Question Presentation (${qList.length}) ▾
               </button>
               <div id="${drawerId}" class="analysis-drawer hidden">
-                ${sectionHtml}
-                ${reviewList.map(q => {
-                  const chosenIdx = q.selected_option;
-                  const correctIdx = q.correct_option;
-                  const opts = q.options || [];
-                  const chosenText = chosenIdx !== null && chosenIdx !== undefined
-                    ? `${'ABCD'[chosenIdx]}. ${esc(opts[chosenIdx] ?? 'Option ' + (chosenIdx + 1))}`
-                    : 'Not Answered';
-                  const correctText = correctIdx !== null && correctIdx !== undefined
-                    ? `${'ABCD'[correctIdx]}. ${esc(opts[correctIdx] ?? 'Option ' + (correctIdx + 1))}`
-                    : null;
-
-                  let statusBadge = '<span class="pill">Unanswered</span>';
-                  if (chosenIdx !== null && chosenIdx !== undefined) {
-                    if (q.is_correct === true) statusBadge = '<span class="pill pill-success">✓ Correct (+1)</span>';
-                    else if (q.is_correct === false) statusBadge = '<span class="pill pill-danger">✕ Wrong (−0.25)</span>';
-                    else statusBadge = '<span class="pill pill-pending">Answered</span>';
-                  }
-
+                ${qList.map((q, qi) => {
+                  const sel = q.selected_option;
+                  const cor = q.correct_option;
+                  const isRight = sel !== null && sel !== undefined && Number(sel) === Number(cor);
                   return `
                     <div class="q-review-item">
-                      <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:5px;">
-                        <b>Q${q.question_no}. <small class="muted">(${esc(q.section || 'GK')})</small></b>
-                        ${statusBadge}
-                      </div>
-                      <div style="margin-bottom:6px;">${esc(q.question_en || '')}</div>
-                      <div class="muted">Your Answer: <b>${chosenText}</b></div>
-                      ${correctText ? `<div style="color:var(--green-dark);">Correct Answer: <b>${correctText}</b></div>` : ''}
+                      <b>Q${q.question_no || qi + 1}.</b> ${esc(q.question_en || '')}<br>
+                      <small style="color:${sel === null || sel === undefined ? '#6c665c' : (isRight ? '#15803d' : '#b91c1c')};font-weight:700;">
+                        Your Answer: ${sel !== null && sel !== undefined ? 'ABCD'[sel] : 'Unanswered'}
+                        ${cor !== null && cor !== undefined ? ` · Correct Answer: ${'ABCD'[cor]}` : ''}
+                      </small>
                     </div>
                   `;
                 }).join('')}
@@ -1780,594 +2159,221 @@
     function toggleReviewDrawer(drawerId, btn) {
       const el = $(drawerId);
       if (!el) return;
-      const isHidden = el.classList.toggle('hidden');
-      btn.textContent = isHidden
-        ? btn.textContent.replace('▴', '▾')
-        : btn.textContent.replace('▾', '▴');
-    }
-
-    /* =========================================================
-       NAVIGATION & AUTH TAB SWITCHING
-       ========================================================= */
-    function switchAuthTab(mode) {
-      const isReg = mode === 'register';
-      $('tabRegisterBtn').classList.toggle('active', isReg);
-      $('tabLoginBtn').classList.toggle('active', !isReg);
-      $('registerPane').classList.toggle('hidden', !isReg);
-      $('loginPane').classList.toggle('hidden', isReg);
-      $('regmsg').classList.add('hidden');
-    }
-
-    function handleHeroStart() {
-      if (token() && currentCandidate && currentCandidate.payment_status === 'verified') {
-        showDashboard();
-        return;
-      }
-      const target = $('journeySection');
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    function openMyPerformance() {
-      enterArena();
-      showDashboard();
-      setTimeout(() => {
-        const sec = $('myPerformanceSection');
-        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 120);
-    }
-
-    function showDashboard() {
-      $('entryHero').classList.add('hidden');
-      $('entryBody').classList.add('hidden');
-      $('dashboardNav').classList.remove('hidden');
-      $('candidate').style.display = 'block';
-      $('leaderboards').style.display = 'grid';
-      refreshCandidate();
-      loadReferrals();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function showEntry() {
-      closeAdminPage();
-      $('entryHero').classList.remove('hidden');
-      $('entryBody').classList.remove('hidden');
-      $('dashboardNav').classList.add('hidden');
-      $('candidate').style.display = 'none';
-      $('leaderboards').style.display = 'none';
-      refreshCandidate();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function openAdmin() {
-      $('admin').style.display = 'block';
-      document.body.classList.add('admin-page');
-      if ($('adminarea').classList.contains('hidden')) {
-        $('adminlogin').classList.remove('hidden');
-      }
-      checkExistingAdminSession();
-    }
-
-    function closeAdminPage() {
-      $('admin').style.display = 'none';
-      document.body.classList.remove('admin-page');
-    }
-
-    function toggleAdminPass() {
-      const inp = $('adminpass');
-      const btn = inp.nextElementSibling;
-      if (inp.type === 'password') {
-        inp.type = 'text';
-        btn.textContent = 'Hide';
-      } else {
-        inp.type = 'password';
-        btn.textContent = 'Show';
-      }
-    }
-
-    /* =========================================================
-       REFERRALS & LEADERBOARD
-       ========================================================= */
-    async function loadReferrals() {
-      try {
-        const r = await api('referrals');
-        const currentVal = $('referral').value;
-        $('referral').innerHTML =
-          '<option value="">No referral</option>' +
-          (r.candidates || []).map(x => `<option value="${x.candidate_id}">${esc(x.full_name)}</option>`).join('');
-        if (currentVal) $('referral').value = currentVal;
-
-        const lb = r.leaderboard || [];
-        $('referrals').innerHTML = lb.map((x, i) => `
-          <div class="rowitem">
-            <span>${i < 3 ? ['🥇', '🥈', '🥉'][i] : (i + 1) + '.'} ${esc(x.full_name)}</span>
-            <b style="color:var(--gold-deep)">★ ${x.stars}</b>
-          </div>
-        `).join('') || '<div class="muted">No referrals yet.</div>';
-      } catch (e) {
-        $('referrals').textContent = e.message;
-      }
-    }
-
-    /* =========================================================
-       UNIFIED CANDIDATE REGISTRATION & PAYMENT STATUS UI
-       ========================================================= */
-    function syncPaymentUI(candidate) {
-      currentCandidate = candidate;
-      const btn = $('createAccountBtn');
-      const badge = $('regPaymentBadge');
-      const banner = $('regPaymentBanner');
-      const bannerText = $('regPaymentBannerText');
-      const bannerTag = $('regPaymentBannerTag');
-
-      const candPill = $('candPaymentPill');
-      const candPayBox = $('candPaymentBox');
-      const candPayBtn = $('candPaymentBtn');
-
-      if (!candidate) {
-        badge.classList.add('hidden');
-        banner.classList.add('hidden');
-        candPill.classList.add('hidden');
-        candPayBox.classList.add('hidden');
-        btn.classList.remove('btn-success');
-        btn.disabled = false;
-        btn.textContent = 'Create Candidate Account';
-        return;
-      }
-
-      const isVerified = candidate.payment_status === 'verified';
-
-      badge.classList.remove('hidden');
-      banner.classList.remove('hidden');
-      candPill.classList.remove('hidden');
-      candPayBox.classList.remove('hidden');
-
-      if (isVerified) {
-        badge.textContent = 'PAYMENT SUCCESSFUL';
-        badge.className = 'pill pill-success';
-
-        banner.className = 'status-banner success';
-        bannerText.textContent = `Welcome ${candidate.full_name} — Payment Verified!`;
-        bannerTag.textContent = 'Payment Successful';
-        bannerTag.className = 'pill pill-success';
-
-        btn.textContent = '✓ Payment Successful';
-        btn.classList.add('btn-success');
-        btn.disabled = true;
-
-        candPill.textContent = 'PAYMENT SUCCESSFUL';
-        candPill.className = 'pill pill-success';
-
-        candPayBtn.textContent = '✓ Payment Successful';
-        candPayBtn.className = 'wide btn-success';
-        candPayBtn.disabled = true;
-      } else {
-        badge.textContent = 'PAYMENT PENDING';
-        badge.className = 'pill pill-pending';
-
-        banner.className = 'status-banner pending';
-        bannerText.textContent = `Account Registered (${candidate.full_name}) — Payment Pending`;
-        bannerTag.textContent = 'Payment Pending';
-        bannerTag.className = 'pill pill-pending';
-
-        btn.textContent = 'Create Candidate Account';
-        btn.classList.remove('btn-success');
-        btn.disabled = false;
-
-        candPill.textContent = 'PAYMENT PENDING';
-        candPill.className = 'pill pill-pending';
-
-        candPayBtn.textContent = 'Payment Pending — Complete ₹10 Payment';
-        candPayBtn.className = 'wide';
-        candPayBtn.disabled = false;
-      }
-    }
-
-    async function registerCandidate() {
-      const fullName = $('name').value.trim();
-      const mobile = $('mobile').value.trim();
-
-      if (!fullName) {
-        show('regmsg', 'Please enter your full name.');
-        return;
-      }
-      if (!/^\d{10}$/.test(mobile)) {
-        show('regmsg', 'Please enter a valid 10-digit mobile number.');
-        return;
-      }
-
-      const btn = $('createAccountBtn');
-      btn.disabled = true;
-      btn.textContent = 'Creating Account…';
-
-      try {
-        const r = await api('register', {
-          full_name: fullName,
-          mobile: mobile,
-          referral_id: $('referral').value || null
-        });
-
-        localStorage.setItem('adre_candidate_token', r.access_token);
-        saveMobileDirectoryEntry(mobile, {
-          access_token: r.access_token,
-          full_name: fullName
-        });
-
-        try {
-          await api('payment', { access_token: r.access_token });
-        } catch (_) {}
-
-        show('regmsg', 'Registration successful! Status: Payment Pending until Admin verifies your ₹10 payment.');
-        await refreshCandidate();
-        startCandidatePolling();
-      } catch (e) {
-        show('regmsg', e.message);
-        btn.disabled = false;
-        btn.textContent = 'Create Candidate Account';
-      }
-    }
-
-    /* =========================================================
-       MOBILE NUMBER LOGIN (LOAD OLD MARKS & PERFORMANCE)
-       ========================================================= */
-    async function authenticateByMobileNumber(mobile) {
-      const cleanMobile = String(mobile || '').trim();
-      if (!/^\d{10}$/.test(cleanMobile)) {
-        throw Error('Please enter a valid 10-digit mobile number.');
-      }
-
-      const dir = getMobileDirectory();
-      const savedEntry = dir[cleanMobile];
-
-      if (savedEntry?.access_token) {
-        try {
-          const check = await api('status', { access_token: savedEntry.access_token });
-          if (check?.candidate) {
-            localStorage.setItem('adre_candidate_token', savedEntry.access_token);
-            return check;
-          }
-        } catch (_) {}
-      }
-
-      let authRes = null;
-      const attemptsToTry = [
-        () => api('login', { mobile: cleanMobile }),
-        () => api('candidate_login', { mobile: cleanMobile }),
-        () => api('register', {
-          full_name: savedEntry?.full_name || 'Candidate',
-          mobile: cleanMobile
-        })
-      ];
-
-      let lastErr = null;
-      for (const fn of attemptsToTry) {
-        try {
-          authRes = await fn();
-          if (authRes?.access_token) break;
-        } catch (err) {
-          lastErr = err;
-        }
-      }
-
-      if (!authRes?.access_token) {
-        throw Error(lastErr?.message || 'No account found with this mobile number. Please register first.');
-      }
-
-      localStorage.setItem('adre_candidate_token', authRes.access_token);
-      saveMobileDirectoryEntry(cleanMobile, {
-        access_token: authRes.access_token,
-        full_name: authRes.candidate?.full_name || savedEntry?.full_name || ''
-      });
-
-      return await api('status', { access_token: authRes.access_token });
-    }
-
-    async function loginWithMobile() {
-      const mobile = $('loginMobile').value.trim();
-      const btn = $('mobileLoginBtn');
-      btn.disabled = true;
-      btn.textContent = 'Loading Your Account & Old Marks…';
-
-      try {
-        await authenticateByMobileNumber(mobile);
-        $('regmsg').classList.add('hidden');
-        showDashboard();
-        startCandidatePolling();
-        setTimeout(() => {
-          const sec = $('myPerformanceSection');
-          if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 150);
-      } catch (e) {
-        show('regmsg', e.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Login & View My Old Marks & Performance →';
-      }
-    }
-
-    async function quickPortalLogin() {
-      const mobile = $('portalMobileInput').value.trim();
-      try {
-        show('candstatus', 'Loading your account and previous exam performance…');
-        await authenticateByMobileNumber(mobile);
-        await refreshCandidate();
-        startCandidatePolling();
-        const sec = $('myPerformanceSection');
-        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } catch (e) {
-        show('candstatus', e.message);
-      }
-    }
-
-    async function refreshCandidate() {
-      if (!token()) {
-        syncPaymentUI(null);
-        renderCandidatePerformanceHistory(null, []);
-        return;
-      }
-      try {
-        const r = await api('status', { access_token: token() });
-        const c = r.candidate;
-        const readablePayment = c.payment_status === 'verified' ? 'Payment Successful' : 'Payment Pending';
-
-        if (c.mobile) {
-          saveMobileDirectoryEntry(c.mobile, {
-            access_token: token(),
-            full_name: c.full_name
-          });
-          if (!$('portalMobileInput').value) $('portalMobileInput').value = c.mobile;
-        }
-
-        $('candHeaderSub').textContent = `Logged in as ${c.full_name} (${c.mobile || ''})`;
-        $('candstatus').textContent =
-          `Welcome ${c.full_name} (${c.mobile || ''}) · Status: ${readablePayment} · Attempts used: ${c.attempts_used}/2`;
-
-        syncPaymentUI(c);
-
-        if (c.payment_status === 'verified' && c.attempts_used < 2) {
-          $('startbtn').classList.remove('hidden');
-        } else {
-          $('startbtn').classList.add('hidden');
-        }
-
-        renderStudentAttendance(c.attendance_status);
-
-        let serverAttempts = r.attempts || r.results || r.history || c.attempts || [];
-        try {
-          const histRes = await api('candidate_results', { access_token: token() });
-          if (Array.isArray(histRes?.attempts) || Array.isArray(histRes?.reports)) {
-            serverAttempts = histRes.attempts || histRes.reports;
-          }
-        } catch (_) {}
-
-        renderCandidatePerformanceHistory(c.mobile, serverAttempts);
-      } catch (e) {
-        $('candstatus').textContent = e.message;
+      const hidden = el.classList.toggle('hidden');
+      if (btn) {
+        btn.textContent = btn.textContent.replace(hidden ? '▴' : '▾', hidden ? '▾' : '▴');
       }
     }
 
     function startCandidatePolling() {
       if (candidatePoll) clearInterval(candidatePoll);
-      if (!token()) return;
       candidatePoll = setInterval(() => {
-        if (token() && !attempt) refreshCandidate();
+        if (currentCandidate && currentCandidate.payment_status !== 'verified') {
+          refreshCandidate();
+        }
       }, 12000);
     }
 
     /* =========================================================
-       STUDENT ATTENDANCE & LIVE EXAM FLOW
+       MOCK EXAM ENGINE (70 QUESTIONS, 60 MINUTES)
        ========================================================= */
-    function renderStudentAttendance(status) {
-      const present = status === 'present';
-      $('studentAttendanceStatus').textContent = present ? 'PRESENT' : 'ABSENT';
-      $('studentAttendanceStatus').className = present ? 'pill pill-success' : 'pill pill-pending';
-      $('studentAttendanceButton').textContent = present ? '✓ PRESENT — MARKED' : 'Mark Present';
-      $('studentAttendanceButton').disabled = present;
-      $('studentAttendanceButton').classList.toggle('btn-success', present);
-    }
-
-    async function markMyAttendance() {
-      if (!token()) {
-        show('studentAttendanceMsg', 'Please register or login with your mobile number first.');
-        return;
-      }
-      try {
-        $('studentAttendanceButton').disabled = true;
-        const r = await api('candidate_mark_attendance', { access_token: token() });
-        renderStudentAttendance(r.status);
-        show('studentAttendanceMsg', r.message);
-      } catch (e) {
-        $('studentAttendanceButton').disabled = false;
-        show('studentAttendanceMsg', e.message);
-      }
-    }
-
     async function startExam() {
       try {
-        const r = await api('start_exam', { access_token: token() });
-        attempt = r.attempt;
-        questions = r.questions || [];
+        if (!currentCandidate || currentCandidate.payment_status !== 'verified') {
+          throw new Error('Payment must be verified by Admin before starting the mock test.');
+        }
+
+        const startActions = ['start_exam', 'candidate_start_exam', 'begin_exam'];
+        let r = null;
+        for (const act of startActions) {
+          try {
+            r = await api(act, { candidate_id: currentCandidate.id, mobile: currentCandidate.mobile });
+            if (r && (r.questions || r.paper || r.attempt)) break;
+          } catch (_) {}
+        }
+
+        if (!r || !(r.questions || r.paper)) {
+          throw new Error('No active 70-question mock paper uploaded yet. Please check with Admin.');
+        }
+
+        attempt = r.attempt || { id: 'att_' + Date.now() };
+        questions = r.questions || r.paper || [];
+
         $('examarea').classList.remove('hidden');
         $('startbtn').classList.add('hidden');
-        $('examProgress').textContent = `${questions.length} Questions • Live Server Timer`;
-        renderQuestions();
-        runTimer();
-        $('examarea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        $('examProgress').textContent = `${questions.length} Questions • Live Timer`;
+
+        $('questions').innerHTML = questions.map((q, idx) => {
+          const opts = q.options || [];
+          return `
+            <div class="question" data-qidx="${idx}">
+              <p><b>Q${idx + 1}.</b> ${esc(q.question_en || q.question || '')}
+                ${q.question_as ? `<br><span class="muted" style="font-size:14px;">${esc(q.question_as)}</span>` : ''}
+              </p>
+              ${opts.map((opt, oi) => `
+                <label class="option">
+                  <input type="radio" name="q_${idx}" value="${oi}">
+                  <span><b>${'ABCD'[oi]}.</b> ${esc(opt)}</span>
+                </label>
+              `).join('')}
+            </div>
+          `;
+        }).join('');
+
+        let secondsLeft = Number(r.remaining_seconds || 3600);
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+          secondsLeft--;
+          if (secondsLeft <= 0) {
+            clearInterval(timerInterval);
+            submitExam();
+            return;
+          }
+          const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+          const secs = String(secondsLeft % 60).padStart(2, '0');
+          $('timer').textContent = `${mins}:${secs}`;
+        }, 1000);
+
+        $('examarea').scrollIntoView({ behavior: 'smooth' });
       } catch (e) {
-        $('candstatus').textContent = e.message;
+        show('candstatus', e.message);
       }
-    }
-
-    function renderQuestions() {
-      $('questions').innerHTML = questions.map(q => `
-        <div class="question">
-          <p>
-            <b>Q${q.question_no}.</b> ${esc(q.question_en)}
-            ${q.question_as ? `<br><span class="muted">${esc(q.question_as)}</span>` : ''}
-            <small class="muted">(${esc(q.section)})</small>
-          </p>
-          ${(q.options || []).map((o, k) => `
-            <label class="option">
-              <input type="radio" name="q${q.id}" value="${k}"> <span><b>${'ABCD'[k]}.</b> ${esc(o)}</span>
-            </label>
-          `).join('')}
-        </div>
-      `).join('');
-    }
-
-    function runTimer() {
-      if (timerInterval) clearInterval(timerInterval);
-      const end = new Date(attempt.ends_at).getTime();
-      const tick = () => {
-        const s = Math.max(0, Math.floor((end - Date.now()) / 1000));
-        $('timer').textContent =
-          String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
-        if (s === 0) {
-          clearInterval(timerInterval);
-          submitExam();
-        }
-      };
-      tick();
-      timerInterval = setInterval(tick, 1000);
     }
 
     async function submitExam() {
-      if (!attempt) return;
-      clearInterval(timerInterval);
-
-      const currentAttemptId = attempt.id;
-      const snapshotQuestions = questions.slice();
-      const answers = {};
-
-      snapshotQuestions.forEach(q => {
-        const v = document.querySelector(`input[name="q${q.id}"]:checked`);
-        if (v) answers[q.id] = Number(v.value);
-      });
-
       try {
-        const r = await api('submit_exam', {
-          access_token: token(),
-          attempt_id: currentAttemptId,
-          answers
+        if (timerInterval) clearInterval(timerInterval);
+
+        const answers = questions.map((q, idx) => {
+          const checked = document.querySelector(`input[name="q_${idx}"]:checked`);
+          return checked ? Number(checked.value) : null;
         });
 
-        let parsedScore = r.score ?? r.attempt?.score ?? r.result?.score ?? null;
-        if (parsedScore === null && r.message) {
-          const m = String(r.message).match(/score[:\s]*(-?\d+(?:\.\d+)?)/i);
-          if (m) parsedScore = Number(m[1]);
+        let serverResult = null;
+        const subActions = ['submit_exam', 'candidate_submit_exam', 'finish_exam'];
+        for (const act of subActions) {
+          try {
+            serverResult = await api(act, {
+              attempt_id: attempt?.id,
+              candidate_id: currentCandidate?.id,
+              mobile: currentCandidate?.mobile,
+              answers
+            });
+            if (serverResult) break;
+          } catch (_) {}
         }
 
-        const serverAnalysis = r.analysis || r.details || r.questions || [];
-        const analysisMap = new Map();
-        serverAnalysis.forEach(item => {
-          if (item && item.id !== undefined) analysisMap.set(String(item.id), item);
-          if (item && item.question_no !== undefined) analysisMap.set(`no_${item.question_no}`, item);
-        });
-
-        const questionsReview = snapshotQuestions.map(q => {
-          const selected = answers[q.id] !== undefined ? answers[q.id] : null;
-          const srvItem = analysisMap.get(String(q.id)) || analysisMap.get(`no_${q.question_no}`) || {};
-          const correctOpt = srvItem.correct_option ?? q.correct_option ?? null;
-          let isCorrect = null;
-          if (selected !== null && correctOpt !== null && correctOpt !== undefined) {
-            isCorrect = Number(selected) === Number(correctOpt);
-          } else if (typeof srvItem.is_correct === 'boolean') {
-            isCorrect = srvItem.is_correct;
+        // Calculate score & build permanent snapshot
+        let correct = 0;
+        let wrong = 0;
+        let unanswered = 0;
+        const qBreakdown = questions.map((q, idx) => {
+          const sel = answers[idx];
+          const cor = q.correct_option !== undefined ? Number(q.correct_option) : null;
+          if (sel === null || sel === undefined) {
+            unanswered++;
+          } else if (cor !== null && sel === cor) {
+            correct++;
+          } else if (cor !== null) {
+            wrong++;
           }
-
           return {
-            question_no: q.question_no,
-            section: q.section,
-            question_en: q.question_en,
-            options: q.options || [],
-            selected_option: selected,
-            correct_option: correctOpt,
-            is_correct: isCorrect
+            question_no: idx + 1,
+            question_en: q.question_en || q.question || '',
+            selected_option: sel,
+            correct_option: cor
           };
         });
 
-        const answeredCount = Object.keys(answers).length;
-        const correctCount = r.correct ?? r.correct_count ??
-          (questionsReview.some(x => x.is_correct !== null)
-            ? questionsReview.filter(x => x.is_correct === true).length
-            : null);
-        const wrongCount = r.wrong ?? r.wrong_count ??
-          (questionsReview.some(x => x.is_correct !== null)
-            ? questionsReview.filter(x => x.is_correct === false).length
-            : null);
-        const unansweredCount = r.unanswered ?? r.unanswered_count ??
-          Math.max(0, snapshotQuestions.length - answeredCount);
+        const localScore = Number((correct * 1 - wrong * 0.25).toFixed(2));
+        const finalRecord = {
+          id: serverResult?.attempt_id || attempt?.id || ('exam_' + Date.now()),
+          full_name: currentCandidate?.full_name || 'Candidate',
+          score: serverResult?.score ?? localScore,
+          correct: serverResult?.correct ?? correct,
+          wrong: serverResult?.wrong ?? wrong,
+          unanswered: serverResult?.unanswered ?? unanswered,
+          total_questions: questions.length || 70,
+          submitted_at: new Date().toISOString(),
+          questions: serverResult?.questions || qBreakdown
+        };
 
         if (currentCandidate?.mobile) {
-          saveExamRecordToArchive(currentCandidate.mobile, {
-            attempt_id: currentAttemptId,
-            submitted_at: new Date().toISOString(),
-            score: parsedScore ?? 0,
-            total_questions: snapshotQuestions.length || 70,
-            answered_count: answeredCount,
-            correct: correctCount,
-            wrong: wrongCount,
-            unanswered: unansweredCount,
-            questions_review: questionsReview
-          });
+          saveLocalHistoryRecord(currentCandidate.mobile, finalRecord);
         }
 
         $('examarea').classList.add('hidden');
-        $('candstatus').textContent = r.message;
-        attempt = null;
-        await refreshCandidate();
-
-        const sec = $('myPerformanceSection');
-        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        $('startbtn').classList.remove('hidden');
+        show('candstatus', `Exam Submitted! Your Score: ${finalRecord.score} / ${finalRecord.total_questions}. Your marks & full performance report are permanently saved below.`);
+        renderCandidateHistory(currentCandidate?.mobile);
+        $('myPerformanceSection').scrollIntoView({ behavior: 'smooth' });
       } catch (e) {
         show('candstatus', e.message);
       }
     }
 
     /* =========================================================
-       ADMIN CONTROL ROOM (APPROVE & PENDING SWITCHES)
+       ADMIN CONTROL ROOM (LOGIN, PAYMENT APPROVAL, ATTENDANCE, RESULTS)
        ========================================================= */
-    async function checkExistingAdminSession() {
-      try {
-        const { data: { session } } = await sb.auth.getSession();
-        const resumeBtn = $('resumeAdminSessionBtn');
-        if (session && resumeBtn) {
-          resumeBtn.classList.remove('hidden');
-        } else if (resumeBtn) {
-          resumeBtn.classList.add('hidden');
+    function toggleAdminPass() {
+      const inp = $('adminpass');
+      const btn = document.querySelector('.pass-toggle');
+      if (!inp) return;
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        if (btn) btn.textContent = 'Hide';
+      } else {
+        inp.type = 'password';
+        if (btn) btn.textContent = 'Show';
+      }
+    }
+
+    async function openAdmin() {
+      document.body.classList.add('admin-page');
+      $('admin').style.display = 'block';
+      $('adminlogin').classList.remove('hidden');
+      $('adminarea').classList.add('hidden');
+      hide('adminmsg');
+
+      if (sb) {
+        const { data } = await sb.auth.getSession();
+        if (data?.session) {
+          $('resumeAdminSessionBtn').classList.remove('hidden');
+        } else {
+          $('resumeAdminSessionBtn').classList.add('hidden');
         }
-      } catch (_) {}
+      }
+    }
+
+    function closeAdminPage() {
+      document.body.classList.remove('admin-page');
+      $('admin').style.display = 'none';
     }
 
     async function resumeAdminSession() {
       try {
-        const { data: { session } } = await sb.auth.getSession();
-        if (!session) throw Error('Session expired. Please sign in with email and password.');
-        const r = await apiAdmin('admin_dashboard', {}, session.access_token);
         $('adminlogin').classList.add('hidden');
         $('adminarea').classList.remove('hidden');
-        $('adminmsg').classList.add('hidden');
-        renderAdmin(r);
-        await loadAttendance();
+        await loadAdmin();
       } catch (e) {
-        $('resumeAdminSessionBtn').classList.add('hidden');
+        $('adminlogin').classList.remove('hidden');
+        $('adminarea').classList.add('hidden');
         show('adminmsg', e.message);
       }
     }
 
     async function adminLogin() {
       try {
-        const { error } = await sb.auth.signInWithPassword({
-          email: $('adminemail').value.trim(),
-          password: $('adminpass').value
-        });
+        if (!sb) throw new Error('Supabase client failed to load. Check internet connection.');
+        const email = $('adminemail').value.trim();
+        const password = $('adminpass').value;
+        const { error } = await sb.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        const { data: { session } } = await sb.auth.getSession();
+
         $('adminlogin').classList.add('hidden');
         $('adminarea').classList.remove('hidden');
-        $('adminmsg').classList.add('hidden');
-        const r = await apiAdmin('admin_dashboard', {}, session.access_token);
-        renderAdmin(r);
-        await loadAttendance();
+        hide('adminmsg');
+        await loadAdmin();
       } catch (e) {
         show('adminmsg', e.message);
       }
@@ -2384,47 +2390,47 @@
     }
 
     function renderAdmin(r) {
+      adminDashboardRaw = r || {};
       const candidates = r.candidates || [];
       adminCandidatesCache = candidates;
       const attempts = r.attempts || [];
+
       const verifiedCount = candidates.filter(c => c.payment_status === 'verified').length;
       const pendingCount = candidates.length - verifiedCount;
 
       $('adminstats').textContent =
-        `${candidates.length} candidates · ${verifiedCount} Payment Successful · ${pendingCount} Payment Pending · ${attempts.length} attempts · Results ${r.settings?.results_published ? 'published' : 'hidden'}`;
+        `Total Candidates: ${candidates.length} • Payment Successful: ${verifiedCount} • Payment Pending: ${pendingCount} • Exam Attempts: ${attempts.length}`;
 
       $('admincandidates').innerHTML = candidates.map(c => {
         const isVerified = c.payment_status === 'verified';
-        const statusWord = isVerified ? 'Payment Successful' : 'Payment Pending';
-        const badgeClass = isVerified ? 'pill pill-success' : 'pill pill-pending';
-
         return `
           <div class="rowitem">
             <div>
-              <b>${esc(c.full_name)}</b>
-              <span class="${badgeClass}" style="margin-left:8px;">${statusWord}</span><br>
-              <small class="muted">Mobile: ${esc(c.mobile)} · Status: ${esc(statusWord)}</small>
+              <b>${esc(c.full_name)}</b> <small class="muted">(${esc(c.mobile || '')})</small><br>
+              <span class="pill ${isVerified ? 'pill-success' : 'pill-pending'}" style="margin-top:4px;">
+                ${isVerified ? 'Payment Successful' : 'Payment Pending'}
+              </span>
             </div>
-            <span class="admin-actions">
-              <button class="btn-approve" ${isVerified ? 'disabled' : ''} onclick="verify('${c.id}', true)">Approve</button>
-              <button class="btn-pending" ${!isVerified ? 'disabled' : ''} onclick="verify('${c.id}', false)">Pending</button>
-            </span>
+            <div class="admin-actions">
+              <button type="button" class="btn-approve" onclick="verifyCandidatePayment('${c.id}', true)">Approve</button>
+              <button type="button" class="btn-pending" onclick="verifyCandidatePayment('${c.id}', false)">Pending</button>
+            </div>
           </div>
         `;
       }).join('') || '<div class="muted">No candidates registered yet.</div>';
     }
 
-    async function verify(candidateId, approve) {
+    async function verifyCandidatePayment(candidateId, approve) {
       try {
-        show('adminmsg', approve ? 'Approving payment…' : 'Setting payment to Pending…');
         await apiAdmin('admin_verify_payment', {
           candidate_id: candidateId,
           approve: Boolean(approve),
-          status: approve ? 'verified' : 'pending'
+          payment_status: approve ? 'verified' : 'pending'
         });
         show('adminmsg', approve
-          ? 'Updated: Payment Successful (Approved).'
-          : 'Updated: Payment Pending.');
+          ? 'Payment status updated to: Payment Successful.'
+          : 'Payment status updated to: Payment Pending.'
+        );
         await loadAdmin();
         if (token()) refreshCandidate();
       } catch (e) {
@@ -2433,60 +2439,42 @@
     }
 
     /* =========================================================
-       ADMIN DAILY ATTENDANCE SHEET (PRESERVES ALL CANDIDATE NAMES)
+       ADMIN DAILY ATTENDANCE SHEET
        ========================================================= */
-    function setAttendanceFilter(mode) {
-      attendanceFilterMode = mode;
-      document.querySelectorAll('#attFilterBar .att-filter-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.filter === mode);
-      });
-      renderAttendanceSheet();
-    }
+    async function fetchAttendanceRowsSafe(selectedDate) {
+      const dashRows = adminDashboardRaw?.attendance || adminDashboardRaw?.attendance_records || adminDashboardRaw?.daily_attendance;
+      if (Array.isArray(dashRows)) {
+        const filtered = dashRows.filter(x => {
+          const d = x.attendance_date || x.date || '';
+          return !d || String(d).slice(0, 10) === selectedDate;
+        });
+        if (filtered.length > 0) return filtered;
+      }
 
-    function renderAttendanceSheet() {
-      const sheet = currentAttendanceSheet || [];
-      const presentCount = sheet.filter(x => x.status === 'present').length;
-      const absentCount = sheet.filter(x => x.status === 'absent').length;
-      const unmarkedCount = sheet.filter(x => x.status !== 'present' && x.status !== 'absent').length;
+      const readActions = ['admin_get_attendance', 'get_attendance', 'admin_attendance_sheet', 'admin_attendance'];
+      for (const act of readActions) {
+        try {
+          const res = await apiAdmin(act, { date: selectedDate, attendance_date: selectedDate });
+          const rows = Array.isArray(res)
+            ? res
+            : (res.rows || res.records || res.attendance || res.list || []);
+          if (Array.isArray(rows)) return rows;
+        } catch (_) {}
+      }
 
-      // Update filter button counts
-      const btns = document.querySelectorAll('#attFilterBar .att-filter-btn');
-      btns.forEach(btn => {
-        const f = btn.dataset.filter;
-        if (f === 'all') btn.textContent = `All Names (${sheet.length})`;
-        if (f === 'present') btn.textContent = `✓ Present Only (${presentCount})`;
-        if (f === 'absent') btn.textContent = `✕ Absent (${absentCount})`;
-        if (f === 'unmarked') btn.textContent = `Not Marked (${unmarkedCount})`;
-      });
+      if (sb) {
+        try {
+          const q1 = await sb.from('attendance').select('*').eq('attendance_date', selectedDate);
+          if (!q1.error && Array.isArray(q1.data)) return q1.data;
+        } catch (_) {}
 
-      const filtered = sheet.filter(x => {
-        if (attendanceFilterMode === 'present') return x.status === 'present';
-        if (attendanceFilterMode === 'absent') return x.status === 'absent';
-        if (attendanceFilterMode === 'unmarked') return x.status !== 'present' && x.status !== 'absent';
-        return true;
-      });
+        try {
+          const q2 = await sb.from('attendance').select('*').eq('date', selectedDate);
+          if (!q2.error && Array.isArray(q2.data)) return q2.data;
+        } catch (_) {}
+      }
 
-      $('attendanceRows').innerHTML = filtered.map((x, idx) => {
-        const isPresent = x.status === 'present';
-        const isAbsent = x.status === 'absent';
-        const rowClass = isPresent ? 'att-sheet-row is-present' : (isAbsent ? 'att-sheet-row is-absent' : 'att-sheet-row');
-        const pillClass = isPresent ? 'pill pill-success' : (isAbsent ? 'pill pill-danger' : 'pill pill-pending');
-        const statusLabel = isPresent ? '✓ PRESENT' : (isAbsent ? '✕ ABSENT' : 'NOT MARKED');
-
-        return `
-          <div class="${rowClass}">
-            <div>
-              <b>${idx + 1}. ${esc(x.full_name)}</b>
-              <span class="${pillClass}" style="margin-left:8px;">${statusLabel}</span><br>
-              <small class="muted">Mobile: ${esc(x.mobile || '—')}${x.marked_at ? ' · Marked: ' + esc(formatIndiaDateTime(x.marked_at)) : ''}</small>
-            </div>
-            <span class="admin-actions">
-              <button class="btn-approve" ${isPresent ? 'disabled' : ''} onclick="setAdminAttendance('${x.candidate_id}', 'present')">Present</button>
-              <button class="secondary" ${isAbsent ? 'disabled' : ''} onclick="setAdminAttendance('${x.candidate_id}', 'absent')">Absent</button>
-            </span>
-          </div>
-        `;
-      }).join('') || '<div class="muted">No candidates in this filter view.</div>';
+      return [];
     }
 
     async function loadAttendance() {
@@ -2495,18 +2483,15 @@
         if (!dateInput.value) dateInput.value = getIndiaToday();
         const selectedDate = dateInput.value;
 
-        // Ensure candidate roster cache exists so all names always stay on the attendance sheet
         if (!adminCandidatesCache.length) {
           try {
             const dash = await apiAdmin('admin_dashboard');
+            adminDashboardRaw = dash;
             adminCandidatesCache = dash.candidates || [];
           } catch (_) {}
         }
 
-        const r = await apiAdmin('admin_attendance', { date: selectedDate });
-        const rawRows = Array.isArray(r)
-          ? r
-          : (r.rows || r.records || r.attendance || r.candidates || r.list || []);
+        const rawRows = await fetchAttendanceRowsSafe(selectedDate);
 
         const attById = new Map();
         const attByMobile = new Map();
@@ -2520,51 +2505,79 @@
         const mergedSheet = [];
         const isToday = selectedDate === getIndiaToday();
 
-        // 1. Include EVERY registered candidate so names never disappear from the attendance sheet
         adminCandidatesCache.forEach(c => {
           const cid = String(c.id);
           seenIds.add(cid);
           const match = attById.get(cid) || (c.mobile ? attByMobile.get(String(c.mobile)) : null) || {};
-          const resolvedStatus = match.status || (isToday ? c.attendance_status : null) || 'unmarked';
+          const rawStatus = match.status || (isToday ? c.attendance_status : null) || 'absent';
+          const markedBy = match.marked_by || (isToday ? c.attendance_marked_by : null) || null;
+          const candidateRequested = rawStatus === 'requested' || rawStatus === 'pending' ||
+            (rawStatus === 'present' && markedBy === 'candidate') ||
+            (isToday && hasCandidateAttendanceRequested(c.mobile, selectedDate));
+
+          const isAdminPresent = rawStatus === 'present' && markedBy !== 'candidate';
+
           mergedSheet.push({
             candidate_id: c.id,
             full_name: match.full_name || c.full_name,
             mobile: match.mobile || c.mobile || '',
-            status: resolvedStatus,
-            marked_at: match.marked_at || match.updated_at || match.created_at || null
+            is_present: isAdminPresent,
+            candidate_requested: !isAdminPresent && candidateRequested
           });
         });
 
-        // 2. Append any attendance records whose candidate wasn't in adminCandidatesCache
         rawRows.forEach(item => {
           const cid = String(item.candidate_id || item.id || '');
           if (cid && seenIds.has(cid)) return;
+          const rawStatus = item.status || 'absent';
+          const markedBy = item.marked_by || null;
+          const isAdminPresent = rawStatus === 'present' && markedBy !== 'candidate';
+          const candidateRequested = !isAdminPresent && (
+            rawStatus === 'requested' || rawStatus === 'pending' ||
+            (rawStatus === 'present' && markedBy === 'candidate')
+          );
+
           mergedSheet.push({
             candidate_id: item.candidate_id || item.id,
             full_name: item.full_name || 'Candidate',
             mobile: item.mobile || '',
-            status: item.status || 'unmarked',
-            marked_at: item.marked_at || item.updated_at || item.created_at || null
+            is_present: isAdminPresent,
+            candidate_requested: candidateRequested
           });
         });
 
-        // Sort: Present first, then Absent, then Not Marked
-        const rank = s => (s === 'present' ? 0 : (s === 'absent' ? 1 : 2));
-        mergedSheet.sort((a, b) => rank(a.status) - rank(b.status));
+        const presentCount = mergedSheet.filter(x => x.is_present).length;
+        const absentCount = mergedSheet.length - presentCount;
+        const requestedCount = mergedSheet.filter(x => x.candidate_requested).length;
 
-        currentAttendanceSheet = mergedSheet;
+        $('attPresent').textContent = presentCount;
+        $('attAbsent').textContent = absentCount;
+        $('attTotal').textContent = mergedSheet.length;
+        $('attRequested').textContent = requestedCount;
 
-        const present = r.summary?.present ?? mergedSheet.filter(x => x.status === 'present').length;
-        const absent = r.summary?.absent ?? mergedSheet.filter(x => x.status === 'absent').length;
-        const total = r.summary?.total ?? r.total_candidates ?? mergedSheet.length;
-        const unmarked = r.summary?.unmarked ?? Math.max(0, total - present - absent);
-
-        $('attPresent').textContent = present;
-        $('attAbsent').textContent = absent;
-        $('attTotal').textContent = total;
-        $('attUnmarked').textContent = unmarked;
-
-        renderAttendanceSheet();
+        $('attendanceRows').innerHTML = mergedSheet.map(x => `
+          <div class="att-classic-row">
+            <div class="att-classic-info">
+              <div class="att-classic-name">${esc(x.full_name)}</div>
+              <div class="att-classic-meta">
+                <span>${esc(x.mobile || '—')}</span>
+                <span>&bull;</span>
+                ${x.is_present
+                  ? `<span class="att-dot present"></span><span style="color:#16a34a;font-weight:700;">Present</span>`
+                  : `<span class="att-dot absent"></span><span style="color:#dc2626;font-weight:700;">Absent</span>`
+                }
+                ${x.candidate_requested
+                  ? `<span class="pill pill-pending" style="padding:2px 8px;font-size:10px;">Requested</span>`
+                  : ''
+                }
+              </div>
+            </div>
+            <div class="att-classic-btns">
+              <button type="button" onclick="setAdminAttendance('${x.candidate_id}', 'present')">Present</button>
+              <button type="button" class="secondary" onclick="setAdminAttendance('${x.candidate_id}', 'absent')">Absent</button>
+            </div>
+          </div>
+        `).join('') || '<div class="muted">No candidates registered yet.</div>';
       } catch (e) {
         $('attendanceRows').innerHTML = `<div class="muted">${esc(e.message)}</div>`;
       }
@@ -2572,13 +2585,55 @@
 
     async function setAdminAttendance(candidateId, status) {
       try {
-        await apiAdmin('admin_mark_attendance', {
-          candidate_id: candidateId,
-          date: $('attendanceDate').value || getIndiaToday(),
-          status
-        });
-        show('attendanceMsg', `Attendance updated to ${status.toUpperCase()}.`);
+        const selectedDate = $('attendanceDate').value || getIndiaToday();
+        let saved = false;
+        let lastErr = null;
+        const markActions = ['admin_mark_attendance', 'admin_set_attendance', 'mark_attendance'];
+
+        for (const act of markActions) {
+          try {
+            await apiAdmin(act, {
+              candidate_id: candidateId,
+              date: selectedDate,
+              attendance_date: selectedDate,
+              status
+            });
+            saved = true;
+            break;
+          } catch (err) {
+            lastErr = err;
+            if (!/unknown/i.test(err.message)) throw err;
+          }
+        }
+
+        if (!saved && sb) {
+          const { error: e1 } = await sb.from('attendance').upsert(
+            { candidate_id: candidateId, attendance_date: selectedDate, status, marked_by: 'admin' },
+            { onConflict: 'candidate_id,attendance_date' }
+          );
+          if (e1) {
+            const { error: e2 } = await sb.from('attendance').upsert(
+              { candidate_id: candidateId, date: selectedDate, status, marked_by: 'admin' },
+              { onConflict: 'candidate_id,date' }
+            );
+            if (e2) throw (lastErr || e2);
+          }
+        }
+
+        const candObj = adminCandidatesCache.find(c => String(c.id) === String(candidateId));
+        if (candObj) {
+          if (selectedDate === getIndiaToday()) {
+            candObj.attendance_status = status;
+            candObj.attendance_marked_by = 'admin';
+          }
+          if (candObj.mobile) {
+            setCandidateAttendanceRequested(candObj.mobile, selectedDate, false);
+          }
+        }
+
+        show('attendanceMsg', `Attendance marked ${status.toUpperCase()} by Admin.`);
         await loadAttendance();
+        if (token()) refreshCandidate();
       } catch (e) {
         show('attendanceMsg', e.message);
       }
@@ -2598,11 +2653,42 @@
       deleteConfirmPending = false;
       btn.textContent = "Delete Today's Attendance";
       try {
-        const r = await apiAdmin('admin_delete_attendance', {
-          date: $('attendanceDate').value || getIndiaToday()
+        const selectedDate = $('attendanceDate').value || getIndiaToday();
+        let deleted = false;
+        let lastErr = null;
+        let msg = "Today's attendance deleted.";
+        const delActions = ['admin_delete_attendance', 'admin_reset_attendance', 'delete_attendance'];
+
+        for (const act of delActions) {
+          try {
+            const r = await apiAdmin(act, { date: selectedDate, attendance_date: selectedDate });
+            if (r?.message) msg = r.message;
+            deleted = true;
+            break;
+          } catch (err) {
+            lastErr = err;
+            if (!/unknown/i.test(err.message)) throw err;
+          }
+        }
+
+        if (!deleted && sb) {
+          const { error: d1 } = await sb.from('attendance').delete().eq('attendance_date', selectedDate);
+          if (d1) {
+            const { error: d2 } = await sb.from('attendance').delete().eq('date', selectedDate);
+            if (d2) throw (lastErr || d2);
+          }
+        }
+
+        adminCandidatesCache.forEach(c => {
+          if (selectedDate === getIndiaToday()) {
+            c.attendance_status = 'absent';
+            c.attendance_marked_by = null;
+          }
+          if (c.mobile) setCandidateAttendanceRequested(c.mobile, selectedDate, false);
         });
-        show('attendanceMsg', r.message || "Today's attendance deleted.");
+        show('attendanceMsg', msg);
         await loadAttendance();
+        if (token()) refreshCandidate();
       } catch (e) {
         show('attendanceMsg', e.message);
       }
@@ -2666,7 +2752,7 @@
         const raw = $('paperjson').value.trim();
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed) || parsed.length === 0) {
-          throw Error('Please paste a valid JSON array of questions.');
+          throw new Error('Please paste a valid JSON array of questions.');
         }
         await apiAdmin('admin_upload_paper', { questions: parsed });
         show('adminmsg', `Uploaded ${parsed.length} questions successfully.`);
@@ -2676,7 +2762,7 @@
     }
 
     async function adminLogout() {
-      await sb.auth.signOut();
+      if (sb) await sb.auth.signOut();
       $('adminarea').classList.add('hidden');
       $('adminlogin').classList.remove('hidden');
       $('resumeAdminSessionBtn').classList.add('hidden');
@@ -2687,8 +2773,13 @@
        INITIALIZATION
        ========================================================= */
     (function init() {
-      document.body.classList.add('welcome-open');
-      $('attendanceDate').value = getIndiaToday();
+      const nextBtn = $('welcomeNextBtn');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', enterArena);
+      }
+      if ($('attendanceDate')) {
+        $('attendanceDate').value = getIndiaToday();
+      }
       loadReferrals();
       refreshCandidate();
       startCandidatePolling();
