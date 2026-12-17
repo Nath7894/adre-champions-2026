@@ -4,6 +4,41 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ADRE Champions 2026 | The Knowledge Arena</title>
+
+  <!-- Early safe asset fallback handlers so image onerror never throws ReferenceError -->
+  <script>
+    function handleLogoError(img) {
+      if (!img) return;
+      if (img.dataset.fallbackStep !== '1') {
+        img.dataset.fallbackStep = '1';
+        img.src = 'https://raw.githubusercontent.com/Nath7894/adre-champions-2026/main/logo.png';
+        return;
+      }
+      img.onerror = null;
+      img.style.display = 'none';
+      var fb = document.getElementById('welcomeLogoFallback');
+      if (fb) fb.classList.remove('hidden');
+    }
+
+    function handleQrError(img) {
+      if (!img) return;
+      if (img.dataset.fallbackStep !== '1' && img.dataset.fallbackStep !== '2') {
+        img.dataset.fallbackStep = '1';
+        img.src = 'https://raw.githubusercontent.com/Nath7894/adre-champions-2026/main/payment-qr-poster.webp';
+        return;
+      }
+      if (img.dataset.fallbackStep !== '2') {
+        img.dataset.fallbackStep = '2';
+        img.src = 'qr.png';
+        return;
+      }
+      img.onerror = null;
+      img.classList.add('hidden');
+      var fallback = document.getElementById('qrFallbackSvg');
+      if (fallback) fallback.classList.remove('hidden');
+    }
+  </script>
+
   <style>
     /* =========================================================
        ROYAL BLACK, GOLD & IVORY THEME
@@ -29,6 +64,7 @@
       --pending: #b45309;
       --pending-bg: #fef3c7;
       --pending-border: #fcd34d;
+      --header-h: 63px;
     }
 
     * { box-sizing: border-box; }
@@ -50,6 +86,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       background: #141414f2;
       border-bottom: 1px solid #2a2822;
       position: sticky;
@@ -63,6 +100,7 @@
       align-items: center;
       gap: 10px;
       cursor: pointer;
+      min-width: 0;
     }
 
     .brand-logo {
@@ -82,6 +120,7 @@
       font-size: 16px;
       letter-spacing: .06em;
       color: #e9e5dc;
+      line-height: 1.15;
     }
 
     .brand span {
@@ -92,6 +131,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-shrink: 0;
     }
 
     .header-btn {
@@ -108,6 +148,7 @@
       font-size: 13px;
       font-weight: 700;
       box-shadow: none;
+      white-space: nowrap;
     }
 
     .header-btn:hover {
@@ -537,6 +578,13 @@
       border: 1px solid #e7dbc0;
       margin-top: 12px;
       font-size: 14px;
+      word-break: break-word;
+    }
+
+    .notice.err {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #b91c1c;
     }
 
     .list { display: grid; gap: 10px; }
@@ -769,7 +817,7 @@
 
     .exam-live-bar {
       position: sticky;
-      top: 66px;
+      top: calc(var(--header-h, 63px) + 4px);
       z-index: 15;
       background: #141414;
       color: #ffffff;
@@ -845,7 +893,7 @@
        ========================================================= */
     #admin {
       position: fixed !important;
-      inset: 63px 0 0 !important;
+      inset: var(--header-h, 63px) 0 0 !important;
       z-index: 40;
       overflow-y: auto;
       margin: 0 !important;
@@ -973,6 +1021,32 @@
       filter: brightness(1.06);
     }
 
+    /* Subtle feedback toast (top, below header so it never hides inputs) */
+    #toast {
+      position: fixed;
+      top: calc(var(--header-h, 63px) + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      background: #141414;
+      color: #f6e7c3;
+      border: 1px solid rgba(212, 169, 78, 0.55);
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+      max-width: calc(100vw - 28px);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    #toast.err {
+      background: #991b1b;
+      color: #ffffff;
+      border-color: #fca5a5;
+    }
+
     footer {
       text-align: center;
       color: #827a6c;
@@ -987,6 +1061,95 @@
       .grid { grid-template-columns: 1fr; }
       .hero-band { padding: 28px 18px 36px; }
     }
+
+    @media (max-width: 420px) {
+      header { padding: 11px 12px; }
+      .brand { font-size: 14px; letter-spacing: .04em; }
+      .header-btn { padding: 6px 9px; font-size: 12px; }
+      .panel { padding: 16px; }
+    }
+
+    /* Leaderboard / Result Sheet card (matches Royal Black, Gold & Ivory theme) */
+    .lb-full-card {
+      grid-column: 1 / -1;
+    }
+
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: #fdfbf7;
+      border: 1px solid #e7decb;
+      border-radius: 12px;
+    }
+
+    .lb-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .lb-rank {
+      min-width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 14px;
+      background: #f3ece0;
+      color: #5e471b;
+      border: 1px solid #d7c59e;
+      flex-shrink: 0;
+    }
+
+    .lb-rank.r1 {
+      background: linear-gradient(135deg, #f3d285, #c99a3e);
+      color: #141414;
+      border-color: #b8892f;
+    }
+
+    .lb-rank.r2 {
+      background: linear-gradient(135deg, #e5e7eb, #cbd5e1);
+      color: #1f2937;
+      border-color: #94a3b8;
+    }
+
+    .lb-rank.r3 {
+      background: linear-gradient(135deg, #fed7aa, #d97706);
+      color: #1c1917;
+      border-color: #b45309;
+    }
+
+    .lb-score {
+      background: #141414;
+      color: var(--gold);
+      border: 1px solid rgba(212, 169, 78, 0.45);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 15px;
+      font-weight: 900;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .diag-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #141414;
+      color: #f5ebd4;
+      border: 1px solid rgba(212, 169, 78, 0.4);
+      font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 460px;
+      overflow-y: auto;
+    }
   </style>
 </head>
 <body class="welcome-open">
@@ -994,7 +1157,7 @@
   <!-- =========================================================
        STICKY HEADER WITH CRISP SVG LOGO & QUICK SWITCHES
        ========================================================= -->
-  <header>
+  <header id="appHeader">
     <div class="brand-wrap" onclick="showEntry()" title="Back to Home">
       <div class="brand-logo" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
@@ -1026,7 +1189,7 @@
   <div id="welcomeScreen">
     <div class="welcome-card">
       <div class="welcome-logo-ring">
-        <img id="welcomeLogoImg" src="logo.png" alt="Axom ExamNest Logo" onerror="this.style.display='none';document.getElementById('welcomeLogoFallback').classList.remove('hidden');">
+        <img id="welcomeLogoImg" src="logo.png" alt="Axom ExamNest Logo" onerror="handleLogoError(this)">
         <svg id="welcomeLogoFallback" class="hidden" viewBox="0 0 120 120" width="100%" height="100%" aria-label="ADRE Champions 2026 Emblem">
           <defs>
             <radialGradient id="emblemBg" cx="50%" cy="35%" r="65%">
@@ -1108,7 +1271,7 @@
             <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
             <path d="M4 22h16"></path>
             <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
-            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+            <path d="M14 14.66V17c0 .55-.47.98-.97 1.21C16.15 18.75 17 20.24 17 22"></path>
             <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
           </svg>
           <div class="challenge-value crimson">70</div>
@@ -1301,7 +1464,7 @@
           <span class="timer" id="timer">60:00</span>
         </div>
         <div id="questions"></div>
-        <button type="button" onclick="submitExam()" class="cta-hero-btn" style="margin-top:18px;">
+        <button type="button" id="submitExamBtn" onclick="submitExam()" class="cta-hero-btn" style="margin-top:18px;">
           <span class="cta-hero-main" style="font-size:18px;">SUBMIT EXAMINATION</span>
           <span class="cta-hero-sub">FINALIZE &amp; RECORD YOUR SCORE</span>
         </button>
@@ -1340,6 +1503,22 @@
 
     <!-- LEADERBOARDS & REFERRAL CHAMPIONS -->
     <section class="grid" id="leaderboards" style="margin-top:18px">
+      <div class="panel lb-full-card" id="leaderboardCard">
+        <div class="rowitem" style="border-bottom:0;padding:0 0 10px;margin-bottom:8px;">
+          <div>
+            <h2 style="margin:0;">Championship Leaderboard &amp; Result Sheet</h2>
+            <p class="muted" style="margin:4px 0 0;font-size:13px;">Official mock exam rankings (shown once Admin publishes results).</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="lbStatusPill" class="pill pill-pending">WAITING</span>
+            <button type="button" class="secondary" style="margin-top:0;padding:7px 12px;font-size:12px;" onclick="loadLeaderboard(true)">↻ Refresh</button>
+          </div>
+        </div>
+        <div id="leaderboardRows" class="list">
+          <div class="muted">Checking official published result sheet…</div>
+        </div>
+      </div>
+
       <div class="panel">
         <h2>Personal Performance Guarantee</h2>
         <p class="muted">Your old marks and exam performance snapshots stay preserved on your mobile account even when a new mock exam starts.</p>
@@ -1371,6 +1550,7 @@
       <div id="adminlogin" class="panel" style="max-width:480px;margin-bottom:18px;">
         <h3 style="margin:0 0 4px;font-size:17px;">Administrator Sign In</h3>
         <p class="muted" style="margin:0 0 10px;font-size:13px;">Enter your admin email and password to unlock controls.</p>
+        <div id="adminLoginMsg" class="notice hidden" style="margin-bottom:10px;"></div>
         <form onsubmit="event.preventDefault(); adminLogin();">
           <label for="adminemail">Admin email</label>
           <input id="adminemail" name="email" type="email" autocomplete="username" value="priyunath000@gmail.com" required>
@@ -1381,7 +1561,7 @@
             <button type="button" class="pass-toggle" onclick="toggleAdminPass()">Show</button>
           </div>
 
-          <button type="submit" class="wide">Secure Admin Login</button>
+          <button type="submit" id="adminLoginBtn" class="wide">Secure Admin Login</button>
           <button type="button" id="resumeAdminSessionBtn" class="secondary wide hidden" onclick="resumeAdminSession()">Continue Saved Admin Session →</button>
         </form>
       </div>
@@ -1391,7 +1571,7 @@
           <div class="rowitem" style="padding-top:0;">
             <b>Candidate &amp; Payment Management</b>
             <span class="admin-actions">
-              <button type="button" class="secondary" onclick="loadAdmin()">↻ Refresh</button>
+              <button type="button" class="secondary" onclick="loadAdmin(true)">↻ Refresh</button>
               <button type="button" class="dark-btn" onclick="adminLogout()">Log out</button>
             </span>
           </div>
@@ -1412,9 +1592,9 @@
           <div style="display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;">
             <div>
               <label for="attendanceDate">Attendance date (India)</label>
-              <input id="attendanceDate" type="date" onchange="loadAttendance()" style="max-width:230px">
+              <input id="attendanceDate" type="date" onchange="loadAttendance(true)" style="max-width:230px">
             </div>
-            <button type="button" class="secondary" style="margin-top:0;" onclick="loadAttendance()">↻ Refresh Sheet</button>
+            <button type="button" class="secondary" style="margin-top:0;" onclick="loadAttendance(true)">↻ Refresh Sheet</button>
           </div>
 
           <div class="challenge-grid" style="margin:14px 0">
@@ -1445,10 +1625,15 @@
         <!-- PUBLISH & PAPER UPLOAD -->
         <section class="panel" style="margin:18px 0;">
           <div class="rowitem" style="padding-top:0;">
-            <b>Publish Results</b>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <b>Publish Results</b>
+              <span id="publishStatusPill" class="pill pill-pending">UNPUBLISHED</span>
+            </div>
             <span class="admin-actions">
               <button type="button" class="secondary" onclick="publish(true)">Publish</button>
               <button type="button" class="secondary" onclick="publish(false)">Unpublish</button>
+              <button type="button" class="secondary" onclick="checkLeaderboardFeed()">Check Feed</button>
+              <button type="button" id="copyDiagBtn" class="secondary hidden" onclick="copyDiagOutput()">Copy Log</button>
             </span>
           </div>
 
@@ -1458,6 +1643,8 @@
             <button type="button" onclick="uploadPaper()">Upload / Replace 70 Questions</button>
             <button type="button" class="dark-btn" onclick="adminLogout()">Log out</button>
           </div>
+          <div id="publishUploadMsg" class="notice hidden"></div>
+          <pre id="feedDiagBox" class="diag-box hidden"></pre>
         </section>
       </div>
 
@@ -1469,6 +1656,8 @@
     </div>
   </main>
 
+  <div id="toast" class="hidden"></div>
+
   <footer>
     <b>ADRE CHAMPIONS 2026 &middot; THE KNOWLEDGE ARENA</b><br>
     <span>An independent practice competition platform.</span>
@@ -1478,12 +1667,31 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     /* =========================================================
-       CONFIGURATION & STATE
+       CONFIGURATION & SAFE STORAGE
        ========================================================= */
     const SUPABASE_URL = 'https://yhbqykgxsbygxvdgjqct.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_uDyebHelI3Hv-s8RES5Csg_wih4PrHG';
     const API = SUPABASE_URL + '/functions/v1/championship-api';
-    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+    let sb = null;
+    try {
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (_) {
+      sb = null;
+    }
+
+    const _memStore = {};
+    function safeGet(k) {
+      try { return window.localStorage.getItem(k); } catch (_) { return _memStore[k] ?? null; }
+    }
+    function safeSet(k, v) {
+      try { window.localStorage.setItem(k, String(v)); } catch (_) { _memStore[k] = String(v); }
+    }
+    function safeRemove(k) {
+      try { window.localStorage.removeItem(k); } catch (_) { delete _memStore[k]; }
+    }
 
     let currentCandidate = null;
     let attempt = null;
@@ -1491,8 +1699,17 @@
     let timerInterval = null;
     let candidatePoll = null;
     let deleteConfirmPending = false;
+    let isSubmittingExam = false;
     let adminCandidatesCache = [];
     let adminDashboardRaw = null;
+    let _toastTimer = null;
+    let _workingAttReadAction = null;
+    let _workingLeaderboardAction = null;
+    let _lastPublicRefPayload = null;
+    let _lastReferralDiag = null;
+    let _lastPublishCallInfo = null;
+    let _candidateNameMap = new Map();
+    let _lastLeaderboardState = null;
 
     const $ = id => document.getElementById(id);
 
@@ -1509,11 +1726,13 @@
       }[c]));
     }
 
-    function show(id, text) {
+    function show(id, text, isErr = false) {
       const el = $(id);
       if (!el) return;
       el.textContent = text;
       el.classList.remove('hidden');
+      if (isErr) el.classList.add('err');
+      else el.classList.remove('err');
     }
 
     function hide(id) {
@@ -1521,15 +1740,30 @@
       if (el) el.classList.add('hidden');
     }
 
-    function handleQrError(img) {
-      if (img.dataset.fallbackStep !== '1') {
-        img.dataset.fallbackStep = '1';
-        img.src = 'qr.png';
-        return;
-      }
-      img.classList.add('hidden');
-      const fallback = $('qrFallbackSvg');
-      if (fallback) fallback.classList.remove('hidden');
+    function toast(text, isErr = false) {
+      const el = $('toast');
+      if (!el) return;
+      el.textContent = String(text || '');
+      el.classList.remove('hidden', 'err');
+      if (isErr) el.classList.add('err');
+      if (_toastTimer) clearTimeout(_toastTimer);
+      _toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 3200);
+    }
+
+    function updateHeaderOffset() {
+      const hdr = $('appHeader');
+      const h = hdr ? Math.ceil(hdr.getBoundingClientRect().height) : 63;
+      document.documentElement.style.setProperty('--header-h', `${Math.max(54, h)}px`);
+    }
+
+    function isUnknownActionErr(msg) {
+      return /unknown\s*action|invalid\s*action|unsupported\s*action|action\s*not\s*(?:found|supported)/i.test(String(msg || ''));
+    }
+
+    function isNetworkErr(msg) {
+      return /failed to fetch|network|timeout|abort|load failed|cors/i.test(String(msg || ''));
     }
 
     function getIndiaToday() {
@@ -1549,28 +1783,105 @@
     }
 
     function token() {
-      return localStorage.getItem('adre_candidate_token') || '';
+      return safeGet('adre_candidate_token') || '';
     }
 
     function setToken(t) {
-      if (t) localStorage.setItem('adre_candidate_token', t);
-      else localStorage.removeItem('adre_candidate_token');
+      if (t) safeSet('adre_candidate_token', t);
+      else safeRemove('adre_candidate_token');
     }
 
     function saveLocalCandidateProfile(cand) {
       if (!cand || !cand.mobile) return;
       try {
-        const map = JSON.parse(localStorage.getItem('adre_saved_profiles') || '{}');
-        map[String(cand.mobile)] = cand;
-        localStorage.setItem('adre_saved_profiles', JSON.stringify(map));
-        localStorage.setItem('adre_last_mobile', String(cand.mobile));
+        const m = String(cand.mobile).replace(/\D/g, '').slice(-10);
+        if (m.length !== 10) return;
+        const map = JSON.parse(safeGet('adre_saved_profiles') || '{}');
+        map[m] = { ...cand, mobile: m };
+        safeSet('adre_saved_profiles', JSON.stringify(map));
+        safeSet('adre_last_mobile', m);
+        if (cand.id && cand.full_name) {
+          rememberCandidateName(cand.id, cand.full_name);
+        }
+      } catch (_) {}
+    }
+
+    function rememberCandidateName(id, name) {
+      if (id === null || id === undefined || id === '') return;
+      const nm = String(name || '').trim();
+      if (!nm || /^candidate(\s*#\d+)?$/i.test(nm)) return;
+      _candidateNameMap.set(String(id).trim(), nm);
+    }
+
+    function rememberCandidateNamesFromList(list) {
+      if (!Array.isArray(list)) return false;
+      const before = _candidateNameMap.size;
+      list.forEach(c => {
+        if (!c || typeof c !== 'object') return;
+        const nm = c.full_name || c.name || c.candidate_name || c.candidates?.full_name || c.candidate?.full_name || '';
+        if (c.id !== undefined && c.id !== null) rememberCandidateName(c.id, nm);
+        if (c.candidate_id !== undefined && c.candidate_id !== null) rememberCandidateName(c.candidate_id, nm);
+      });
+      const changed = _candidateNameMap.size > before;
+      if (changed && _lastLeaderboardState && _lastLeaderboardState.status === 'published' && Array.isArray(_lastLeaderboardState.rows) && _lastLeaderboardState.rows.length > 0) {
+        renderLeaderboardUI(_lastLeaderboardState);
+      }
+      return changed;
+    }
+
+    function resolveCandidateDisplayName(row, fallbackRank) {
+      if (!row || typeof row !== 'object') return `Candidate #${fallbackRank}`;
+      const direct = row.full_name || row.candidate_name || row.name || row.candidates?.full_name || row.candidate?.full_name || '';
+      if (direct && String(direct).trim()) return String(direct).trim();
+      const cid = row.candidate_id ?? row.user_id ?? row.id;
+      if (cid !== null && cid !== undefined && _candidateNameMap.has(String(cid).trim())) {
+        return _candidateNameMap.get(String(cid).trim());
+      }
+      return `Candidate #${fallbackRank}`;
+    }
+
+    async function ensureCandidateNamesLoaded() {
+      if (adminCandidatesCache.length) rememberCandidateNamesFromList(adminCandidatesCache);
+      if (currentCandidate?.id && currentCandidate?.full_name) {
+        rememberCandidateName(currentCandidate.id, currentCandidate.full_name);
+      }
+
+      if (_lastPublicRefPayload) {
+        if (Array.isArray(_lastPublicRefPayload.candidates)) {
+          rememberCandidateNamesFromList(_lastPublicRefPayload.candidates);
+        }
+        if (Array.isArray(_lastPublicRefPayload.leaderboard)) {
+          rememberCandidateNamesFromList(_lastPublicRefPayload.leaderboard);
+        }
+      } else {
+        try {
+          const refRes = await anonApi('referrals', {}, 7000);
+          if (refRes && typeof refRes === 'object') {
+            _lastPublicRefPayload = refRes;
+            if (Array.isArray(refRes.candidates)) rememberCandidateNamesFromList(refRes.candidates);
+            if (Array.isArray(refRes.leaderboard)) rememberCandidateNamesFromList(refRes.leaderboard);
+          }
+        } catch (_) {}
+      }
+
+      if (sb) {
+        try {
+          const { data } = await sb.from('candidates').select('id, full_name').limit(300);
+          if (Array.isArray(data)) rememberCandidateNamesFromList(data);
+        } catch (_) {}
+      }
+
+      try {
+        const rl = await anonGet(`${SUPABASE_URL}/rest/v1/referral_leaderboard?select=candidate_id,full_name,stars&limit=200`, 5500);
+        if (Array.isArray(rl)) rememberCandidateNamesFromList(rl);
       } catch (_) {}
     }
 
     function getLocalCandidateProfile(mobile) {
       try {
-        const map = JSON.parse(localStorage.getItem('adre_saved_profiles') || '{}');
-        return map[String(mobile)] || null;
+        const m = String(mobile || '').replace(/\D/g, '').slice(-10);
+        const map = JSON.parse(safeGet('adre_saved_profiles') || '{}');
+        return map[m] || null;
       } catch (_) {
         return null;
       }
@@ -1579,70 +1890,258 @@
     function getLocalHistory(mobile) {
       if (!mobile) return [];
       try {
-        const arr = JSON.parse(localStorage.getItem(`adre_history_${mobile}`) || '[]');
-        return Array.isArray(arr) ? arr : [];
+        const m = String(mobile).replace(/\D/g, '').slice(-10);
+        const arr = JSON.parse(safeGet(`adre_history_${m}`) || '[]');
+        if (!Array.isArray(arr)) return [];
+        return arr
+          .map(normalizeHistoryRecord)
+          .filter(Boolean)
+          .sort((a, b) => new Date(b.submitted_at || 0).getTime() - new Date(a.submitted_at || 0).getTime());
       } catch (_) {
         return [];
       }
     }
 
+    function normalizeHistoryRecord(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const status = String(raw.status || '').toLowerCase();
+      // Skip incomplete/in-progress attempts so they never appear as fake 0 / 70 marks
+      if ((status === 'in_progress' || status === 'started' || status === 'active') && !raw.submitted_at && !raw.completed_at) {
+        return null;
+      }
+
+      const rawScore = raw.score ?? raw.marks ?? raw.total_score ?? raw.final_score ?? raw.obtained_marks;
+      const hasScore = rawScore !== null && rawScore !== undefined && rawScore !== '' && Number.isFinite(Number(rawScore));
+      const when = raw.submitted_at || raw.completed_at || raw.finished_at || raw.created_at || raw.updated_at || null;
+      if (!hasScore && !raw.submitted_at && !raw.completed_at) {
+        return null;
+      }
+
+      const qList = raw.questions || raw.analysis || raw.question_analysis || raw.details || raw.answers_breakdown || [];
+      const totalQ = Number(raw.total_questions || raw.total || raw.max_marks || (Array.isArray(qList) && qList.length) || 70);
+      const correct = Number(raw.correct ?? raw.correct_count ?? raw.right_answers ?? 0);
+      const wrong = Number(raw.wrong ?? raw.wrong_count ?? raw.incorrect ?? raw.incorrect_count ?? 0);
+      const unanswered = Number(
+        raw.unanswered ?? raw.unanswered_count ?? raw.skipped ?? Math.max(0, totalQ - correct - wrong)
+      );
+      const score = hasScore ? Number(rawScore) : Number((correct - wrong * 0.25).toFixed(2));
+
+      return {
+        ...raw,
+        id: raw.id || raw.attempt_id || when || ('exam_' + Date.now()),
+        attempt_id: raw.attempt_id || raw.id || null,
+        full_name: raw.full_name || raw.candidate_name || raw.name || 'Candidate',
+        score,
+        correct,
+        wrong,
+        unanswered,
+        total_questions: totalQ,
+        submitted_at: when || new Date().toISOString(),
+        questions: Array.isArray(qList) ? qList : []
+      };
+    }
+
+    function extractAttemptsFromResponse(res) {
+      if (!res || typeof res !== 'object') return [];
+      const candidates = [
+        res.attempts,
+        res.history,
+        res.past_attempts,
+        res.results,
+        res.exam_history,
+        res.submitted_attempts,
+        res.reports,
+        res.candidate?.attempts,
+        res.candidate?.history,
+        res.candidate?.results
+      ];
+      for (const arr of candidates) {
+        if (Array.isArray(arr) && arr.length) return arr;
+      }
+      const single = res.latest_attempt || res.last_attempt || res.attempt;
+      if (single && typeof single === 'object') return [single];
+      return [];
+    }
+
     function saveLocalHistoryRecord(mobile, record) {
       if (!mobile || !record) return;
       try {
-        const list = getLocalHistory(mobile);
-        const key = String(record.id || record.submitted_at || Date.now());
-        const idx = list.findIndex(x => String(x.id || x.submitted_at) === key);
-        if (idx >= 0) list[idx] = { ...list[idx], ...record };
-        else list.unshift(record);
-        localStorage.setItem(`adre_history_${mobile}`, JSON.stringify(list));
+        const norm = normalizeHistoryRecord(record);
+        if (!norm) return;
+        const m = String(mobile).replace(/\D/g, '').slice(-10);
+        const rawList = JSON.parse(safeGet(`adre_history_${m}`) || '[]');
+        const list = Array.isArray(rawList) ? rawList : [];
+        const keyId = String(norm.id || '');
+        const keyAtt = norm.attempt_id ? String(norm.attempt_id) : '';
+        const keyWhen = String(norm.submitted_at || '');
+        const idx = list.findIndex(x =>
+          (keyId && String(x.id || '') === keyId) ||
+          (keyAtt && String(x.attempt_id || x.id || '') === keyAtt) ||
+          (keyWhen && x.submitted_at && String(x.submitted_at) === keyWhen)
+        );
+        if (idx >= 0) list[idx] = { ...list[idx], ...norm };
+        else list.unshift(norm);
+        safeSet(`adre_history_${m}`, JSON.stringify(list));
       } catch (_) {}
     }
 
     function hasCandidateAttendanceRequested(mobile, dateStr) {
       if (!mobile) return false;
-      return localStorage.getItem(`adre_att_req_${mobile}_${dateStr}`) === '1';
+      const m = String(mobile).replace(/\D/g, '').slice(-10);
+      return safeGet(`adre_att_req_${m}_${dateStr}`) === '1';
     }
 
     function setCandidateAttendanceRequested(mobile, dateStr, flag) {
       if (!mobile) return;
-      const k = `adre_att_req_${mobile}_${dateStr}`;
-      if (flag) localStorage.setItem(k, '1');
-      else localStorage.removeItem(k);
+      const m = String(mobile).replace(/\D/g, '').slice(-10);
+      const k = `adre_att_req_${m}_${dateStr}`;
+      if (flag) safeSet(k, '1');
+      else safeRemove(k);
+    }
+
+    function isTruthyFlag(v) {
+      if (v === true || v === 1) return true;
+      const s = String(v ?? '').trim().toLowerCase();
+      return s === 'true' || s === '1' || s === 'yes' || s === 'on' || s === 'published' || s === 'live';
+    }
+
+    function isFalsyFlag(v) {
+      if (v === false || v === 0) return true;
+      const s = String(v ?? '').trim().toLowerCase();
+      return s === 'false' || s === '0' || s === 'no' || s === 'off' || s === 'unpublished' || s === 'draft' || s === 'hidden';
+    }
+
+    function extractPublishedFlag(settings, rootObj = null) {
+      const exactKeys = [
+        'results_published', 'is_published', 'published', 'leaderboard_published',
+        'publish_results', 'result_published', 'show_results', 'results_live', 'public_results'
+      ];
+
+      const checkObj = (obj) => {
+        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+        for (const k of exactKeys) {
+          if (k in obj && (isTruthyFlag(obj[k]) || isFalsyFlag(obj[k]))) {
+            return isTruthyFlag(obj[k]);
+          }
+        }
+        // Key-value settings row format: { key: 'results_published', value: true }
+        const rowKey = String(obj.key ?? obj.name ?? obj.setting_key ?? obj.setting_name ?? '').toLowerCase();
+        if (rowKey && /publish|result.*live|show.*result|leaderboard/.test(rowKey)) {
+          const val = obj.value ?? obj.setting_value ?? obj.enabled ?? obj.published ?? obj.state;
+          if (isTruthyFlag(val) || isFalsyFlag(val)) return isTruthyFlag(val);
+        }
+        for (const [k, v] of Object.entries(obj)) {
+          if (/publish|results?_live/i.test(k) && (isTruthyFlag(v) || isFalsyFlag(v))) {
+            return isTruthyFlag(v);
+          }
+        }
+        if (typeof obj.status === 'string') {
+          const st = obj.status.toLowerCase();
+          if (st === 'published' || st === 'live') return true;
+          if (st === 'unpublished' || st === 'draft' || st === 'hidden') return false;
+        }
+        return null;
+      };
+
+      if (Array.isArray(settings)) {
+        for (const item of settings) {
+          const res = checkObj(item);
+          if (res !== null) return res;
+        }
+      } else {
+        const res = checkObj(settings);
+        if (res !== null) return res;
+      }
+
+      if (rootObj) {
+        const rootRes = checkObj(rootObj);
+        if (rootRes !== null) return rootRes;
+      }
+      return false;
+    }
+
+    function updatePublishPill(isPub) {
+      const pill = $('publishStatusPill');
+      if (!pill) return;
+      pill.className = 'pill ' + (isPub ? 'pill-success' : 'pill-pending');
+      pill.textContent = isPub ? 'PUBLISHED' : 'UNPUBLISHED';
     }
 
     /* =========================================================
-       API HELPERS
+       API HELPERS (with timeout & safe CORS retry)
        ========================================================= */
+    async function fetchJsonWithTimeout(url, options, timeoutMs = 18000) {
+      const controller = new AbortController();
+      const tid = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { ...options, signal: controller.signal });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.error) {
+          throw new Error(data.error || `Request failed (${res.status})`);
+        }
+        return data;
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          throw new Error('Request timeout. Please check your internet connection.');
+        }
+        throw err;
+      } finally {
+        clearTimeout(tid);
+      }
+    }
+
     async function api(action, body = {}) {
+      const t = token();
       const headers = {
         'Content-Type': 'application/json',
         'apikey': SUPABASE_KEY,
         'Authorization': 'Bearer ' + SUPABASE_KEY
       };
-      const t = token();
       if (t) headers['x-candidate-token'] = t;
 
-      const res = await fetch(API, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ action, candidate_token: t || undefined, ...body })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.error) {
-        throw new Error(data.error || `Request failed (${res.status})`);
+      const payload = JSON.stringify({ action, candidate_token: t || undefined, ...body });
+      try {
+        return await fetchJsonWithTimeout(API, { method: 'POST', headers, body: payload });
+      } catch (err) {
+        // Retry once without custom header if strict CORS blocks x-candidate-token
+        if (t && isNetworkErr(err?.message)) {
+          delete headers['x-candidate-token'];
+          return await fetchJsonWithTimeout(API, { method: 'POST', headers, body: payload });
+        }
+        throw err;
       }
-      return data;
+    }
+
+    async function anonApi(action, body = {}, timeoutMs = 10000) {
+      return await fetchJsonWithTimeout(API, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY
+        },
+        body: JSON.stringify({ action, ...body })
+      }, timeoutMs);
+    }
+
+    async function anonGet(url, timeoutMs = 7000) {
+      return await fetchJsonWithTimeout(url, {
+        method: 'GET',
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_KEY
+        }
+      }, timeoutMs);
     }
 
     async function apiAdmin(action, body = {}) {
-      let accessToken = SUPABASE_KEY;
-      if (sb) {
-        const { data } = await sb.auth.getSession();
-        if (data?.session?.access_token) {
-          accessToken = data.session.access_token;
-        }
+      if (!sb) throw new Error('Supabase client failed to load. Check internet connection.');
+      const { data } = await sb.auth.getSession();
+      const accessToken = data?.session?.access_token;
+      if (!accessToken) {
+        throw new Error('Admin session expired. Please sign in again.');
       }
-      const res = await fetch(API, {
+      return await fetchJsonWithTimeout(API, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -1651,11 +2150,6 @@
         },
         body: JSON.stringify({ action, ...body })
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.error) {
-        throw new Error(data.error || `Admin action failed (${res.status})`);
-      }
-      return data;
     }
 
     /* =========================================================
@@ -1669,6 +2163,7 @@
       $('dashboardNav').classList.add('hidden');
       $('entryHero').classList.remove('hidden');
       $('entryBody').classList.remove('hidden');
+      updateHeaderOffset();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1680,8 +2175,10 @@
       $('dashboardNav').classList.remove('hidden');
       $('candidate').style.display = 'block';
       $('leaderboards').style.display = 'grid';
+      updateHeaderOffset();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       refreshCandidate();
+      loadLeaderboard();
       loadReferrals();
     }
 
@@ -1717,48 +2214,571 @@
     }
 
     /* =========================================================
-       REFERRALS & PUBLIC LEADERBOARD
+       REFERRALS & PUBLIC LEADERBOARD / RESULT SHEET
        ========================================================= */
+    function isPublishedScoreRow(x) {
+      if (!x || typeof x !== 'object') return false;
+      const status = String(x.status || '').toLowerCase();
+      if ((status === 'in_progress' || status === 'started' || status === 'active') && !x.submitted_at && !x.completed_at) {
+        return false;
+      }
+      const rawScore = x.score ?? x.marks ?? x.total_score ?? x.final_score ?? x.obtained_marks;
+      return rawScore !== null && rawScore !== undefined && rawScore !== '' && Number.isFinite(Number(rawScore));
+    }
+
+    function parseLeaderboardPayload(payload, depth = 0) {
+      const out = { matched: false, hasFlag: false, published: false, rows: null };
+      if (!payload || typeof payload !== 'object' || depth > 2) return out;
+
+      if ('published' in payload || 'results_published' in payload || 'is_published' in payload || 'leaderboard_published' in payload || 'settings' in payload) {
+        out.hasFlag = true;
+        out.published = extractPublishedFlag(payload.settings, payload);
+        out.matched = true;
+      }
+
+      const rowKeys = [
+        'leaderboard', 'rankings', 'standings', 'public_results', 'published_results',
+        'results', 'scores', 'result_sheet', 'attempts', 'reports', 'rows', 'list'
+      ];
+      for (const k of rowKeys) {
+        const val = payload[k];
+        if (Array.isArray(val) && (val.length === 0 || isPublishedScoreRow(val[0]))) {
+          if (val.length > 0) {
+            out.rows = val.filter(isPublishedScoreRow);
+            out.matched = true;
+            break;
+          }
+          if (out.rows === null) {
+            out.rows = [];
+          }
+        }
+      }
+
+      if ((out.rows === null || out.rows.length === 0) && payload.data && typeof payload.data === 'object' && !Array.isArray(payload.data)) {
+        const nested = parseLeaderboardPayload(payload.data, depth + 1);
+        if (nested.matched) out.matched = true;
+        if (nested.hasFlag && !out.hasFlag) {
+          out.hasFlag = true;
+          out.published = nested.published;
+        }
+        if (Array.isArray(nested.rows) && (nested.rows.length > 0 || out.rows === null)) {
+          out.rows = nested.rows;
+        }
+      } else if (Array.isArray(payload) && (payload.length === 0 || isPublishedScoreRow(payload[0]))) {
+        out.rows = payload.filter(isPublishedScoreRow);
+        out.matched = true;
+      }
+
+      return out;
+    }
+
+    function renderLeaderboardUI(state) {
+      const pill = $('lbStatusPill');
+      const box = $('leaderboardRows');
+      if (!pill || !box) return;
+      _lastLeaderboardState = state;
+
+      if (state.status === 'published' && Array.isArray(state.rows) && state.rows.length > 0) {
+        pill.className = 'pill pill-success';
+        pill.textContent = 'PUBLISHED';
+        const sorted = state.rows.slice().sort((a, b) => {
+          const sa = Number(a.score ?? a.marks ?? a.total_score ?? a.final_score ?? a.obtained_marks ?? 0);
+          const sbv = Number(b.score ?? b.marks ?? b.total_score ?? b.final_score ?? b.obtained_marks ?? 0);
+          if (sbv !== sa) return sbv - sa;
+          return Number(b.correct ?? b.correct_count ?? 0) - Number(a.correct ?? a.correct_count ?? 0);
+        });
+
+        box.innerHTML = sorted.map((row, idx) => {
+          const rank = idx + 1;
+          const rankClass = rank <= 3 ? `r${rank}` : '';
+          const medal = rank === 1 ? '🥇' : (rank === 2 ? '🥈' : (rank === 3 ? '🥉' : `#${rank}`));
+          const name = resolveCandidateDisplayName(row, rank);
+          const score = row.score ?? row.marks ?? row.total_score ?? row.final_score ?? row.obtained_marks ?? 0;
+          const totalQ = Number(row.total_questions || row.total || row.max_marks || 70);
+          const corr = row.correct ?? row.correct_count;
+          const wrong = row.wrong ?? row.wrong_count;
+          const attNo = Number(row.attempt_number || 0);
+          const metaParts = [];
+          if (corr !== undefined && corr !== null) metaParts.push(`Correct: ${corr}`);
+          if (wrong !== undefined && wrong !== null) metaParts.push(`Wrong: ${wrong}`);
+          if (attNo > 1) metaParts.push(`Attempt #${attNo}`);
+          if (metaParts.length === 0 && totalQ > 0) metaParts.push(`Out of ${totalQ} marks`);
+
+          return `
+            <div class="lb-row">
+              <div class="lb-left">
+                <div class="lb-rank ${rankClass}">${medal}</div>
+                <div style="min-width:0;">
+                  <div style="font-weight:800;font-size:15px;color:var(--text-dark);overflow:hidden;text-overflow:ellipsis;">${esc(name)}</div>
+                  <div class="muted" style="font-size:12px;">${esc(metaParts.join(' · '))}</div>
+                </div>
+              </div>
+              <div class="lb-score">${esc(score)} / ${totalQ}</div>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      if (state.status === 'published') {
+        pill.className = 'pill pill-success';
+        pill.textContent = 'PUBLISHED';
+        box.innerHTML = '<div class="muted">Results are published, but no submitted exam scores were returned yet.</div>';
+        return;
+      }
+
+      if (state.status === 'unpublished') {
+        pill.className = 'pill pill-pending';
+        pill.textContent = 'UNPUBLISHED';
+        box.innerHTML = '<div class="muted">Official result sheet has not been published yet. Please check back once Admin publishes results.</div>';
+        return;
+      }
+
+      pill.className = 'pill pill-pending';
+      pill.textContent = 'WAITING';
+      box.innerHTML = '<div class="muted">Public leaderboard / result sheet feed is not yet available from the backend. Admin can view all private results in Admin Control Room or tap <b>Check Feed</b> under Publish Results to check backend sync.</div>';
+    }
+
+    async function loadLeaderboard(forceFresh = false) {
+      const box = $('leaderboardRows');
+      if (box && forceFresh) {
+        box.innerHTML = '<div class="muted">Refreshing result sheet…</div>';
+        loadReferrals();
+      }
+
+      // 1) Check the confirmed public 'referrals' payload first for names & bundled scores
+      if (forceFresh || !_lastPublicRefPayload) {
+        try {
+          const refRes = await anonApi('referrals', {}, 7000);
+          if (refRes && typeof refRes === 'object') {
+            _lastPublicRefPayload = refRes;
+            if (Array.isArray(refRes.candidates)) rememberCandidateNamesFromList(refRes.candidates);
+            if (Array.isArray(refRes.leaderboard)) rememberCandidateNamesFromList(refRes.leaderboard);
+          }
+        } catch (_) {}
+      }
+
+      if (_lastPublicRefPayload) {
+        const parsedRef = parseLeaderboardPayload(_lastPublicRefPayload);
+        if (parsedRef.rows && parsedRef.rows.length > 0 && (!parsedRef.hasFlag || parsedRef.published)) {
+          const missingNames = parsedRef.rows.some(r => !r.full_name && !r.name && !_candidateNameMap.has(String(r.candidate_id ?? r.id ?? '').trim()));
+          if (missingNames) await ensureCandidateNamesLoaded();
+          renderLeaderboardUI({ status: 'published', rows: parsedRef.rows });
+          return;
+        }
+        if (parsedRef.hasFlag && !parsedRef.published) {
+          renderLeaderboardUI({ status: 'unpublished', rows: [] });
+          return;
+        }
+      }
+
+      // 2) Check confirmed Supabase tables (exam_settings & exam_attempts) + optional public_result_sheet view
+      if (sb) {
+        let pubFlagKnown = false;
+        let pubFlag = false;
+        try {
+          const { data, error } = await sb.from('exam_settings').select('*').limit(10);
+          if (!error && Array.isArray(data) && data.length > 0) {
+            pubFlagKnown = true;
+            pubFlag = extractPublishedFlag(data);
+          }
+        } catch (_) {}
+
+        if (pubFlagKnown && !pubFlag) {
+          renderLeaderboardUI({ status: 'unpublished', rows: [] });
+          return;
+        }
+
+        for (const tbl of ['public_result_sheet', 'exam_attempts']) {
+          try {
+            const { data, error } = await sb.from(tbl).select('*').limit(100);
+            if (!error && Array.isArray(data)) {
+              const valid = data.filter(isPublishedScoreRow);
+              if (valid.length > 0) {
+                const missingNames = valid.some(r => !r.full_name && !r.name && !_candidateNameMap.has(String(r.candidate_id ?? r.id ?? '').trim()));
+                if (missingNames) await ensureCandidateNamesLoaded();
+                renderLeaderboardUI({ status: 'published', rows: valid });
+                return;
+              }
+              if (pubFlag && tbl === 'exam_attempts') {
+                renderLeaderboardUI({ status: 'published', rows: [] });
+                return;
+              }
+            }
+          } catch (_) {}
+        }
+      }
+
+      // 3) Check anonymous REST public_result_sheet view (if created in Supabase later)
+      try {
+        const pubRows = await anonGet(`${SUPABASE_URL}/rest/v1/public_result_sheet?select=*&limit=100`, 5500);
+        if (Array.isArray(pubRows)) {
+          const valid = pubRows.filter(isPublishedScoreRow);
+          if (valid.length > 0) {
+            const missingNames = valid.some(r => !r.full_name && !r.name && !_candidateNameMap.has(String(r.candidate_id ?? r.id ?? '').trim()));
+            if (missingNames) await ensureCandidateNamesLoaded();
+            renderLeaderboardUI({ status: 'published', rows: valid });
+            return;
+          }
+        }
+      } catch (_) {}
+
+      renderLeaderboardUI({ status: 'waiting', rows: [] });
+    }
+
+    /* ---------- Referral parsing & aggregation helpers ---------- */
+    function getReferralName(obj) {
+      if (!obj || typeof obj !== 'object') return '';
+      return String(
+        obj.full_name ??
+        obj.name ??
+        obj.candidate_name ??
+        obj.referrer_name ??
+        obj.referrer ??
+        obj.candidates?.full_name ??
+        obj.candidate?.full_name ??
+        ''
+      ).trim();
+    }
+
+    function getReferralCount(obj) {
+      if (!obj || typeof obj !== 'object') return 0;
+      const keys = [
+        'referral_count', 'stars', 'verified_referrals', 'verified_referral_count',
+        'verified_count', 'total_referrals', 'referrals_count', 'referral_stars',
+        'ref_count', 'count', 'total', 'points'
+      ];
+      for (const k of keys) {
+        if (k in obj && obj[k] !== null && obj[k] !== undefined && obj[k] !== '') {
+          const n = Number(obj[k]);
+          if (Number.isFinite(n) && n >= 0) return n;
+        }
+      }
+      if (typeof obj.referrals === 'number' && Number.isFinite(obj.referrals) && obj.referrals >= 0) {
+        return obj.referrals;
+      }
+      return 0;
+    }
+
+    function getReferredByValue(obj) {
+      if (!obj || typeof obj !== 'object') return '';
+      const raw = obj.referral_id ?? obj.referred_by ?? obj.referrer_id ?? obj.referred_by_id ??
+        obj.referral_by ?? obj.referred_by_name ?? obj.referred_by_mobile ?? obj.referrer;
+      if (raw === null || raw === undefined) return '';
+      if (typeof raw === 'object') {
+        return String(raw.id ?? raw.full_name ?? raw.name ?? raw.mobile ?? '').trim();
+      }
+      return String(raw).trim();
+    }
+
+    function hasPaymentField(obj) {
+      if (!obj || typeof obj !== 'object') return false;
+      return ('payment_status' in obj) || ('is_verified' in obj) || ('paid' in obj) || ('verified' in obj);
+    }
+
+    function isCandidateVerified(obj) {
+      if (!obj || typeof obj !== 'object') return false;
+      if ('payment_status' in obj) {
+        const ps = String(obj.payment_status || '').trim().toLowerCase();
+        return ps === 'verified' || ps === 'approved' || ps === 'paid' || ps === 'success' || ps === 'successful';
+      }
+      if ('is_verified' in obj) return isTruthyFlag(obj.is_verified);
+      if ('verified' in obj) return isTruthyFlag(obj.verified);
+      if ('paid' in obj) return isTruthyFlag(obj.paid);
+      return true;
+    }
+
+    function computeVerifiedReferralsFromCandidates(candidates) {
+      const list = Array.isArray(candidates) ? candidates : [];
+      const idMap = new Map();
+      const nameMap = new Map();
+      const mobileMap = new Map();
+      const statsMap = new Map();
+
+      const ensureEntry = (key, id, fullName) => {
+        if (!statsMap.has(key)) {
+          statsMap.set(key, {
+            key,
+            id: id ?? null,
+            full_name: fullName || 'Candidate',
+            computedCount: 0,
+            explicitCount: 0,
+            pendingCount: 0
+          });
+        } else {
+          const cur = statsMap.get(key);
+          if (!cur.id && id !== null && id !== undefined) cur.id = id;
+          if ((!cur.full_name || cur.full_name === 'Candidate') && fullName) cur.full_name = fullName;
+        }
+        return statsMap.get(key);
+      };
+
+      // Pass 1: register candidates in lookup maps & record explicit star counts
+      list.forEach((c, idx) => {
+        if (!c || typeof c !== 'object') return;
+        const name = getReferralName(c);
+        const cid = c.id ?? c.candidate_id ?? null;
+        const key = cid !== null && cid !== undefined && cid !== ''
+          ? `id:${String(cid)}`
+          : (name ? `name:${name.toLowerCase()}` : `idx:${idx}`);
+
+        const entry = ensureEntry(key, cid, name);
+        const exp = getReferralCount(c);
+        if (exp > entry.explicitCount) entry.explicitCount = exp;
+
+        if (cid !== null && cid !== undefined && cid !== '') {
+          idMap.set(String(cid).trim(), entry);
+        }
+        if (name) {
+          nameMap.set(name.toLowerCase(), entry);
+        }
+        if (c.mobile) {
+          const mob = String(c.mobile).replace(/\D/g, '').slice(-10);
+          if (mob.length === 10) mobileMap.set(mob, entry);
+        }
+      });
+
+      // Pass 2: aggregate referred_by relationships
+      let withReferredBy = 0;
+      let verifiedTotal = 0;
+      let pendingTotal = 0;
+      const matchStats = { byId: 0, byName: 0, byMobile: 0, unmatched: 0, selfSkipped: 0 };
+
+      list.forEach(c => {
+        if (!c || typeof c !== 'object') return;
+        const refRaw = getReferredByValue(c);
+        if (!refRaw) return;
+        withReferredBy++;
+
+        let target = idMap.get(refRaw);
+        let how = 'byId';
+        if (!target) {
+          target = nameMap.get(refRaw.toLowerCase());
+          how = 'byName';
+        }
+        if (!target) {
+          const digits = refRaw.replace(/\D/g, '').slice(-10);
+          if (digits.length === 10 && mobileMap.has(digits)) {
+            target = mobileMap.get(digits);
+            how = 'byMobile';
+          }
+        }
+        if (!target) {
+          matchStats.unmatched++;
+          if (refRaw.length >= 2 && !/^[0-9a-f-]{32,36}$/i.test(refRaw)) {
+            target = ensureEntry(`name:${refRaw.toLowerCase()}`, null, refRaw);
+            how = 'byName';
+          } else {
+            return;
+          }
+        }
+
+        const selfId = c.id ?? c.candidate_id;
+        if (target.id !== null && selfId !== null && selfId !== undefined && String(target.id) === String(selfId)) {
+          matchStats.selfSkipped++;
+          return;
+        }
+        matchStats[how]++;
+
+        if (isCandidateVerified(c)) {
+          target.computedCount++;
+          verifiedTotal++;
+        } else {
+          target.pendingCount++;
+          pendingTotal++;
+        }
+      });
+
+      const allEntries = Array.from(statsMap.values()).map(e => ({
+        id: e.id,
+        full_name: e.full_name,
+        count: Math.max(e.computedCount, e.explicitCount),
+        pendingCount: e.pendingCount
+      }));
+
+      const champions = allEntries
+        .filter(e => e.count > 0 && e.full_name)
+        .sort((a, b) => b.count - a.count || a.full_name.localeCompare(b.full_name));
+
+      const explicitSum = allEntries.reduce((acc, e) => acc + e.count, 0);
+      return {
+        champions,
+        allEntries,
+        verifiedTotal: Math.max(verifiedTotal, explicitSum),
+        pendingTotal,
+        withReferredBy,
+        matchStats
+      };
+    }
+
+    function parseReferralsPayload(payload, depth = 0) {
+      const out = { dropdown: [], champions: [], rawKeys: [], sampleKeys: [] };
+      if (!payload || depth > 2) return out;
+
+      if (typeof payload === 'object' && !Array.isArray(payload)) {
+        out.rawKeys = Object.keys(payload);
+      }
+
+      const unwrapList = Array.isArray(payload) ? payload : null;
+      const candArrays = [];
+      const champArrays = [];
+
+      if (unwrapList) {
+        champArrays.push(unwrapList);
+        candArrays.push(unwrapList);
+      } else if (typeof payload === 'object') {
+        const dropKeys = ['candidates', 'verified_candidates', 'referrers', 'referrals', 'list', 'rows', 'data'];
+        const champKeys = [
+          'referral_champions', 'referral_leaderboard', 'top_referrals', 'top_referrers',
+          'champions', 'referrals', 'verified_referrals', 'candidates', 'leaderboard',
+          'rows', 'list', 'data', 'results', 'rankings'
+        ];
+
+        for (const k of dropKeys) {
+          if (Array.isArray(payload[k]) && payload[k].length > 0 && typeof payload[k][0] === 'object') {
+            candArrays.push(payload[k]);
+          }
+        }
+        for (const k of champKeys) {
+          const val = payload[k];
+          if (Array.isArray(val) && val.length > 0 && typeof val[0] === 'object') {
+            const first = val[0];
+            const hasRefSignal = getReferralCount(first) > 0 ||
+              ('referral_count' in first) || ('stars' in first) || ('verified_referrals' in first) ||
+              ('referred_by' in first) || ('referrer_id' in first) || ('referrer_name' in first) ||
+              ('payment_status' in first) || k.includes('referral') || k.includes('champion');
+            if (hasRefSignal || (getReferralName(first) && !('score' in first && 'correct' in first))) {
+              champArrays.push(val);
+            }
+          }
+        }
+
+        if (payload.data && typeof payload.data === 'object' && !Array.isArray(payload.data)) {
+          const nested = parseReferralsPayload(payload.data, depth + 1);
+          if (nested.dropdown.length) out.dropdown = nested.dropdown;
+          if (nested.champions.length) out.champions = nested.champions;
+          if (nested.sampleKeys.length && !out.sampleKeys.length) out.sampleKeys = nested.sampleKeys;
+        }
+      }
+
+      if (!out.dropdown.length && candArrays.length) {
+        const picked = candArrays.find(arr => arr.some(x => getReferralName(x) && (!hasPaymentField(x) || isCandidateVerified(x)))) || candArrays[0];
+        out.dropdown = picked.filter(x => getReferralName(x) && (!hasPaymentField(x) || isCandidateVerified(x)));
+      }
+
+      if (!out.champions.length && champArrays.length) {
+        for (const arr of champArrays) {
+          if (!out.sampleKeys.length && arr[0] && typeof arr[0] === 'object') {
+            out.sampleKeys = Object.keys(arr[0]).filter(k => !/token|mobile|phone|email/i.test(k));
+          }
+          const agg = computeVerifiedReferralsFromCandidates(arr);
+          if (agg.champions.length > 0) {
+            out.champions = agg.champions;
+            break;
+          }
+        }
+      }
+
+      return out;
+    }
+
     async function loadReferrals() {
       const refSelect = $('referral');
       const refBox = $('referrals');
-      const actions = ['public_referrals', 'get_referrals', 'referrals'];
-      let list = [];
+      const diag = { action: 'referrals', rawKeys: [], sampleKeys: [], dropdownCount: 0, champCount: 0, dbFallback: 'none', referralViewSample: [] };
 
-      for (const act of actions) {
+      let dropdownList = [];
+      let championsList = [];
+
+      // 1) Call confirmed working public Edge Function action: 'referrals'
+      try {
+        const res = await anonApi('referrals', {}, 7500);
+        if (res && typeof res === 'object') {
+          _lastPublicRefPayload = res;
+          if (Array.isArray(res.candidates)) rememberCandidateNamesFromList(res.candidates);
+          if (Array.isArray(res.leaderboard)) rememberCandidateNamesFromList(res.leaderboard);
+
+          const parsed = parseReferralsPayload(res);
+          diag.rawKeys = parsed.rawKeys;
+          diag.sampleKeys = parsed.sampleKeys;
+          if (parsed.dropdown.length) dropdownList = parsed.dropdown;
+          if (parsed.champions.length) championsList = parsed.champions;
+        }
+      } catch (err) {
+        diag.action = `referrals ERR: ${err.message}`;
+      }
+
+      // 2) Read confirmed public Supabase view: 'referral_leaderboard' (candidate_id, full_name, stars)
+      if (!championsList.length) {
+        let rlRows = null;
         try {
-          const r = await api(act);
-          list = r.referrals || r.candidates || r.list || (Array.isArray(r) ? r : []);
-          if (Array.isArray(list)) break;
+          const data = await anonGet(`${SUPABASE_URL}/rest/v1/referral_leaderboard?select=candidate_id,full_name,stars&limit=200`, 6000);
+          if (Array.isArray(data)) {
+            rlRows = data;
+            diag.dbFallback = `anon referral_leaderboard (${data.length} rows)`;
+          }
+        } catch (e) {
+          diag.dbFallback = `anon referral_leaderboard: ${e.message}`;
+        }
+
+        if ((!rlRows || !rlRows.length) && sb) {
+          try {
+            const { data, error } = await sb.from('referral_leaderboard').select('candidate_id, full_name, stars').limit(200);
+            if (!error && Array.isArray(data)) {
+              rlRows = data;
+              diag.dbFallback = `sb referral_leaderboard (${data.length} rows)`;
+            }
+          } catch (_) {}
+        }
+
+        if (Array.isArray(rlRows) && rlRows.length > 0) {
+          rememberCandidateNamesFromList(rlRows);
+          diag.referralViewSample = rlRows.slice(0, 5).map(r => `${r.full_name || r.candidate_id}:stars=${JSON.stringify(r.stars)}`);
+          const fromView = rlRows
+            .map(r => ({
+              id: r.candidate_id ?? r.id ?? null,
+              full_name: getReferralName(r),
+              count: Number(r.stars ?? r.referral_count ?? r.count ?? 0)
+            }))
+            .filter(r => r.full_name && Number.isFinite(r.count) && r.count > 0)
+            .sort((a, b) => b.count - a.count || a.full_name.localeCompare(b.full_name));
+          if (fromView.length > 0) championsList = fromView;
+        }
+      }
+
+      // 3) Fallback candidate dropdown via 'candidates' (no mobile numbers)
+      if (!dropdownList.length && sb) {
+        try {
+          const { data, error } = await sb.from('candidates').select('id, full_name, payment_status, referral_id').eq('payment_status', 'verified').limit(200);
+          if (!error && Array.isArray(data) && data.length > 0) {
+            rememberCandidateNamesFromList(data);
+            dropdownList = data.filter(c => getReferralName(c));
+            if (!championsList.length) {
+              const agg = computeVerifiedReferralsFromCandidates(data);
+              if (agg.champions.length > 0) championsList = agg.champions;
+            }
+          }
         } catch (_) {}
       }
 
-      if (!list.length && sb) {
-        try {
-          const { data } = await sb
-            .from('candidates')
-            .select('id, full_name, payment_status, referral_count')
-            .eq('payment_status', 'verified');
-          if (Array.isArray(data)) list = data;
-        } catch (_) {}
-      }
+      diag.dropdownCount = dropdownList.length;
+      diag.champCount = championsList.length;
+      _lastReferralDiag = diag;
 
       if (refSelect) {
         const prev = refSelect.value;
-        refSelect.innerHTML = '<option value="">No referral</option>' + list.map(c =>
-          `<option value="${esc(c.id || c.full_name)}">${esc(c.full_name)}</option>`
-        ).join('');
+        refSelect.innerHTML = '<option value="">No referral</option>' + dropdownList.map(c => {
+          const nm = getReferralName(c);
+          return `<option value="${esc(c.id || c.candidate_id || nm)}">${esc(nm)}</option>`;
+        }).join('');
         if (prev) refSelect.value = prev;
       }
 
       if (refBox) {
-        const topRefs = list
-          .filter(c => (c.referral_count ?? c.stars ?? 0) > 0)
-          .sort((a, b) => (b.referral_count ?? b.stars ?? 0) - (a.referral_count ?? a.stars ?? 0));
-        refBox.innerHTML = topRefs.map(c => `
+        refBox.innerHTML = championsList.map(c => `
           <div class="rowitem">
             <b>${esc(c.full_name)}</b>
-            <span class="pill">⭐ ${c.referral_count ?? c.stars ?? 0}</span>
+            <span class="pill">⭐ ${esc(c.count)}</span>
           </div>
         `).join('') || '<div class="muted">No verified referrals yet.</div>';
       }
@@ -1837,6 +2857,7 @@
     }
 
     async function registerCandidate() {
+      const btn = $('createAccountBtn');
       try {
         const full_name = $('name').value.trim();
         const mobile = $('mobile').value.replace(/\D/g, '');
@@ -1845,7 +2866,6 @@
         if (!full_name) throw new Error('Please enter your full name.');
         if (mobile.length !== 10) throw new Error('Please enter a valid 10-digit mobile number.');
 
-        const btn = $('createAccountBtn');
         btn.disabled = true;
         btn.textContent = 'Creating Candidate Account…';
 
@@ -1870,17 +2890,19 @@
           ? `Welcome ${cand.full_name}! Payment Successful.`
           : `Account created for ${cand.full_name}! Status: Payment Pending (auto-updates once Admin verifies ₹10 payment).`
         );
+        toast('Account created!');
         await refreshCandidate();
       } catch (e) {
-        show('regmsg', e.message);
+        show('regmsg', e.message, true);
+        toast(e.message, true);
         updatePaymentUI(currentCandidate);
       } finally {
-        $('createAccountBtn').disabled = false;
+        btn.disabled = false;
       }
     }
 
     async function performMobileLookup(rawMobile, msgTargetId) {
-      const mobile = String(rawMobile || '').replace(/\D/g, '');
+      const mobile = String(rawMobile || '').replace(/\D/g, '').slice(-10);
       if (mobile.length !== 10) {
         throw new Error('Please enter a valid 10-digit mobile number.');
       }
@@ -1888,16 +2910,36 @@
       let foundCand = null;
       let foundToken = '';
       let backendHistory = [];
+      let lookupActionSupported = false;
 
       const lookupActions = ['candidate_login_mobile', 'login_candidate', 'lookup_candidate', 'candidate_by_mobile'];
       for (const act of lookupActions) {
         try {
           const r = await api(act, { mobile });
+          lookupActionSupported = true;
           if (r.candidate_token) foundToken = r.candidate_token;
           if (r.candidate) {
             foundCand = r.candidate;
-            backendHistory = r.attempts || r.history || r.results || [];
+            backendHistory = extractAttemptsFromResponse(r);
             break;
+          }
+        } catch (err) {
+          if (!isUnknownActionErr(err?.message)) {
+            lookupActionSupported = true;
+            break;
+          }
+        }
+      }
+
+      // Reuse already-saved candidate token if it belongs to this same mobile number
+      if (!foundCand && token()) {
+        try {
+          const st = await api('candidate_status');
+          const stMob = String(st?.candidate?.mobile || '').replace(/\D/g, '').slice(-10);
+          if (st?.candidate && stMob === mobile) {
+            foundCand = st.candidate;
+            foundToken = token();
+            backendHistory = extractAttemptsFromResponse(st);
           }
         } catch (_) {}
       }
@@ -1914,6 +2956,19 @@
             if (data.access_token) foundToken = data.access_token;
           }
         } catch (_) {}
+      }
+
+      // If candidate found via Supabase DB without Edge Function history, try loading their saved attempts
+      if (foundCand && !backendHistory.length && sb && foundCand.id && String(foundCand.id) !== mobile) {
+        for (const tbl of ['exam_attempts', 'attempts', 'results']) {
+          try {
+            const { data, error } = await sb.from(tbl).select('*').eq('candidate_id', foundCand.id);
+            if (!error && Array.isArray(data) && data.length) {
+              backendHistory = data;
+              break;
+            }
+          } catch (_) {}
+        }
       }
 
       if (!foundCand) {
@@ -1933,11 +2988,32 @@
       }
 
       if (!foundCand) {
-        throw new Error('No candidate account found for this mobile number. Please register first.');
+        throw new Error(lookupActionSupported
+          ? 'No candidate account found for this mobile number. Please register first.'
+          : 'Old marks on this device are not saved yet, and cross-device mobile login is not enabled on the backend yet. Please open My Marks on the same phone/browser used for registration & exam.'
+        );
       }
 
-      if (foundToken) setToken(foundToken);
+      // Prevent previous candidate's token or live exam leaking when switching numbers
+      const switchingUser = !currentCandidate || String(currentCandidate.mobile) !== mobile;
+      if (foundToken) {
+        setToken(foundToken);
+      } else if (switchingUser) {
+        setToken('');
+      }
+      if (switchingUser) {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        attempt = null;
+        questions = [];
+        isSubmittingExam = false;
+        $('examarea').classList.add('hidden');
+      }
+
       currentCandidate = foundCand;
+      if (foundCand?.id && foundCand?.full_name) rememberCandidateName(foundCand.id, foundCand.full_name);
       saveLocalCandidateProfile(foundCand);
 
       if (Array.isArray(backendHistory)) {
@@ -1955,7 +3031,8 @@
       try {
         await performMobileLookup($('loginMobile').value, 'regmsg');
       } catch (e) {
-        show('regmsg', e.message);
+        show('regmsg', e.message, true);
+        toast(e.message, true);
       }
     }
 
@@ -1963,7 +3040,8 @@
       try {
         await performMobileLookup($('portalMobileInput').value, 'candstatus');
       } catch (e) {
-        show('candstatus', e.message);
+        show('candstatus', e.message, true);
+        toast(e.message, true);
       }
     }
 
@@ -1972,7 +3050,7 @@
        ========================================================= */
     async function refreshCandidate() {
       const t = token();
-      const lastMob = localStorage.getItem('adre_last_mobile') || '';
+      const lastMob = safeGet('adre_last_mobile') || '';
       if (!currentCandidate && lastMob) {
         currentCandidate = getLocalCandidateProfile(lastMob);
       }
@@ -1982,13 +3060,41 @@
           const r = await api('candidate_status');
           if (r.candidate) {
             currentCandidate = { ...(currentCandidate || {}), ...r.candidate };
-            saveLocalCandidateProfile(currentCandidate);
           }
-          const remoteAttempts = r.attempts || r.history || r.past_attempts || [];
+          if (r.attendance && typeof r.attendance === 'object') {
+            currentCandidate = {
+              ...(currentCandidate || {}),
+              attendance_status: r.attendance.status ?? currentCandidate?.attendance_status,
+              attendance_marked_by: r.attendance.marked_by ?? currentCandidate?.attendance_marked_by
+            };
+          }
+          if (currentCandidate) saveLocalCandidateProfile(currentCandidate);
+
+          const remoteAttempts = extractAttemptsFromResponse(r);
           if (Array.isArray(remoteAttempts) && currentCandidate?.mobile) {
             remoteAttempts.forEach(a => saveLocalHistoryRecord(currentCandidate.mobile, a));
           }
-        } catch (_) {}
+        } catch (err) {
+          const msg = String(err?.message || '');
+          if (/candidate\s+not\s+found|invalid.*token/i.test(msg) && !isNetworkErr(msg)) {
+            setToken('');
+          }
+        }
+      }
+
+      // Safe DB fallback to pull past attempts if candidate_status did not include them
+      if (currentCandidate?.id && currentCandidate?.mobile && sb && String(currentCandidate.id) !== String(currentCandidate.mobile)) {
+        if (getLocalHistory(currentCandidate.mobile).length === 0) {
+          for (const tbl of ['exam_attempts', 'attempts', 'results']) {
+            try {
+              const { data, error } = await sb.from(tbl).select('*').eq('candidate_id', currentCandidate.id);
+              if (!error && Array.isArray(data) && data.length) {
+                data.forEach(a => saveLocalHistoryRecord(currentCandidate.mobile, a));
+                break;
+              }
+            } catch (_) {}
+          }
+        }
       }
 
       updatePaymentUI(currentCandidate);
@@ -1996,6 +3102,7 @@
       if (!currentCandidate) {
         $('candHeaderSub').textContent = 'Login with your mobile number to take exams & view all past marks.';
         $('candstatus').textContent = 'Register or login with your mobile number to access your dashboard & old marks.';
+        $('candstatus').classList.remove('err');
         $('startbtn').classList.add('hidden');
         renderCandidateHistory(null);
         return;
@@ -2007,17 +3114,19 @@
         $('portalMobileInput').value = currentCandidate.mobile;
       }
 
+      $('candstatus').classList.remove('err');
       $('candstatus').textContent = isVerified
         ? `Welcome ${currentCandidate.full_name} (${currentCandidate.mobile}) — Payment Successful! You can start your mock exam or review your past marks below.`
         : `Welcome ${currentCandidate.full_name} (${currentCandidate.mobile}) — Payment Pending. Once Admin approves your ₹10 fee, the exam button unlocks automatically.`;
 
-      if (isVerified) $('startbtn').classList.remove('hidden');
+      const examRunning = $('examarea') && !$('examarea').classList.contains('hidden');
+      if (isVerified && !examRunning) $('startbtn').classList.remove('hidden');
       else $('startbtn').classList.add('hidden');
 
       // Attendance status display (remains Absent until Admin approves)
       const today = getIndiaToday();
-      const attStatus = currentCandidate.attendance_status || 'absent';
-      const attMarkedBy = currentCandidate.attendance_marked_by || '';
+      const attStatus = String(currentCandidate.attendance_status || 'absent').toLowerCase();
+      const attMarkedBy = String(currentCandidate.attendance_marked_by || '').toLowerCase();
       const isAdminApprovedPresent = attStatus === 'present' && attMarkedBy !== 'candidate';
       const isRequested = !isAdminApprovedPresent && (
         attStatus === 'requested' || attStatus === 'pending' ||
@@ -2054,6 +3163,10 @@
         }
         const today = getIndiaToday();
         const attActions = ['mark_attendance', 'candidate_mark_attendance', 'request_attendance'];
+        let sent = false;
+        let lastErr = null;
+        let unknownOnly = true;
+
         for (const act of attActions) {
           try {
             await api(act, {
@@ -2063,14 +3176,29 @@
               attendance_date: today,
               status: 'requested'
             });
+            sent = true;
             break;
-          } catch (_) {}
+          } catch (err) {
+            lastErr = err;
+            if (!isUnknownActionErr(err?.message)) {
+              unknownOnly = false;
+              break;
+            }
+          }
         }
+        if (!sent && !unknownOnly) {
+          throw (lastErr || new Error('Could not send attendance request.'));
+        }
+
         setCandidateAttendanceRequested(currentCandidate.mobile, today, true);
-        show('studentAttendanceMsg', 'Attendance request sent! Status remains Absent until Admin taps Present.');
+        show('studentAttendanceMsg', sent
+          ? 'Attendance request sent! Status remains Absent until Admin taps Present.'
+          : 'Request noted on this device. Status remains Absent until Admin taps Present.');
+        toast(sent ? 'Attendance request sent' : 'Request noted');
         await refreshCandidate();
       } catch (e) {
-        show('studentAttendanceMsg', e.message);
+        show('studentAttendanceMsg', e.message, true);
+        toast(e.message, true);
       }
     }
 
@@ -2087,8 +3215,9 @@
         return;
       }
 
-      const scores = list.map(x => Number(x.score ?? 0));
-      const best = Math.max(...scores);
+      const scores = list.map(x => Number(x.score)).filter(n => Number.isFinite(n));
+      const best = scores.length ? Math.max(...scores) : 0;
+      const bestItem = list.find(x => Number(x.score) === best) || list[0];
       const accuracies = list.map(x => {
         const tot = Number(x.total_questions || 70);
         const corr = Number(x.correct || 0);
@@ -2096,7 +3225,7 @@
       });
       const avgAcc = Math.round(accuracies.reduce((a, b) => a + b, 0) / accuracies.length);
 
-      $('perfBestScore').textContent = `${best} / 70`;
+      $('perfBestScore').textContent = `${best} / ${Number(bestItem?.total_questions || 70)}`;
       $('perfAvgAccuracy').textContent = `${avgAcc}%`;
 
       $('myHistoryList').innerHTML = list.map((item, idx) => {
@@ -2143,8 +3272,8 @@
                     <div class="q-review-item">
                       <b>Q${q.question_no || qi + 1}.</b> ${esc(q.question_en || '')}<br>
                       <small style="color:${sel === null || sel === undefined ? '#6c665c' : (isRight ? '#15803d' : '#b91c1c')};font-weight:700;">
-                        Your Answer: ${sel !== null && sel !== undefined ? 'ABCD'[sel] : 'Unanswered'}
-                        ${cor !== null && cor !== undefined ? ` · Correct Answer: ${'ABCD'[cor]}` : ''}
+                        Your Answer: ${sel !== null && sel !== undefined ? ('ABCD'[sel] || '—') : 'Unanswered'}
+                        ${cor !== null && cor !== undefined ? ` · Correct Answer: ${'ABCD'[cor] || '—'}` : ''}
                       </small>
                     </div>
                   `;
@@ -2177,6 +3306,17 @@
     /* =========================================================
        MOCK EXAM ENGINE (70 QUESTIONS, 60 MINUTES)
        ========================================================= */
+    function updateExamAnsweredCount() {
+      const total = questions.length || 70;
+      let answered = 0;
+      for (let i = 0; i < total; i++) {
+        if (document.querySelector(`input[name="q_${i}"]:checked`)) answered++;
+      }
+      if ($('examProgress')) {
+        $('examProgress').textContent = `${answered} / ${total} Answered • Live Timer`;
+      }
+    }
+
     async function startExam() {
       try {
         if (!currentCandidate || currentCandidate.payment_status !== 'verified') {
@@ -2185,23 +3325,26 @@
 
         const startActions = ['start_exam', 'candidate_start_exam', 'begin_exam'];
         let r = null;
+        let lastErr = null;
         for (const act of startActions) {
           try {
             r = await api(act, { candidate_id: currentCandidate.id, mobile: currentCandidate.mobile });
             if (r && (r.questions || r.paper || r.attempt)) break;
-          } catch (_) {}
+          } catch (err) {
+            lastErr = err;
+            if (!isUnknownActionErr(err?.message)) throw err;
+          }
         }
 
         if (!r || !(r.questions || r.paper)) {
-          throw new Error('No active 70-question mock paper uploaded yet. Please check with Admin.');
+          throw (lastErr || new Error('No active 70-question mock paper uploaded yet. Please check with Admin.'));
         }
 
-        attempt = r.attempt || { id: 'att_' + Date.now() };
+        attempt = r.attempt || { id: r.attempt_id || ('att_' + Date.now()) };
         questions = r.questions || r.paper || [];
 
         $('examarea').classList.remove('hidden');
         $('startbtn').classList.add('hidden');
-        $('examProgress').textContent = `${questions.length} Questions • Live Timer`;
 
         $('questions').innerHTML = questions.map((q, idx) => {
           const opts = q.options || [];
@@ -2213,43 +3356,73 @@
               ${opts.map((opt, oi) => `
                 <label class="option">
                   <input type="radio" name="q_${idx}" value="${oi}">
-                  <span><b>${'ABCD'[oi]}.</b> ${esc(opt)}</span>
+                  <span><b>${'ABCD'[oi] || (oi + 1)}.</b> ${esc(opt)}</span>
                 </label>
               `).join('')}
             </div>
           `;
         }).join('');
 
-        let secondsLeft = Number(r.remaining_seconds || 3600);
+        // Restore saved answers on resume if backend returned them
+        const savedAns = r.answers || r.attempt?.answers || null;
+        if (savedAns && typeof savedAns === 'object') {
+          questions.forEach((q, idx) => {
+            const val = Array.isArray(savedAns)
+              ? savedAns[idx]
+              : (savedAns[q.id] ?? savedAns[idx] ?? savedAns[String(idx)]);
+            const num = Number(val);
+            if (val !== null && val !== undefined && val !== '' && Number.isInteger(num) && num >= 0 && num <= 3) {
+              const radio = document.querySelector(`input[name="q_${idx}"][value="${num}"]`);
+              if (radio) radio.checked = true;
+            }
+          });
+        }
+
+        updateExamAnsweredCount();
+
+        const rawSec = r.remaining_seconds ?? r.attempt?.remaining_seconds;
+        let secondsLeft = rawSec !== null && rawSec !== undefined && Number.isFinite(Number(rawSec))
+          ? Math.max(0, Math.floor(Number(rawSec)))
+          : 3600;
+        const renderClock = (s) => {
+          const mins = String(Math.floor(Math.max(0, s) / 60)).padStart(2, '0');
+          const secs = String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0');
+          $('timer').textContent = `${mins}:${secs}`;
+        };
+        renderClock(secondsLeft);
+
         if (timerInterval) clearInterval(timerInterval);
         timerInterval = setInterval(() => {
-          secondsLeft--;
+          secondsLeft = Math.max(0, secondsLeft - 1);
+          renderClock(secondsLeft);
           if (secondsLeft <= 0) {
             clearInterval(timerInterval);
+            timerInterval = null;
             submitExam();
-            return;
           }
-          const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
-          const secs = String(secondsLeft % 60).padStart(2, '0');
-          $('timer').textContent = `${mins}:${secs}`;
         }, 1000);
 
         $('examarea').scrollIntoView({ behavior: 'smooth' });
       } catch (e) {
-        show('candstatus', e.message);
+        show('candstatus', e.message, true);
+        toast(e.message, true);
       }
     }
 
     async function submitExam() {
-      try {
-        if (timerInterval) clearInterval(timerInterval);
+      if (isSubmittingExam) return;
+      isSubmittingExam = true;
+      const btn = $('submitExamBtn');
+      if (btn) btn.disabled = true;
 
+      try {
         const answers = questions.map((q, idx) => {
           const checked = document.querySelector(`input[name="q_${idx}"]:checked`);
           return checked ? Number(checked.value) : null;
         });
 
         let serverResult = null;
+        let lastErr = null;
         const subActions = ['submit_exam', 'candidate_submit_exam', 'finish_exam'];
         for (const act of subActions) {
           try {
@@ -2260,7 +3433,18 @@
               answers
             });
             if (serverResult) break;
-          } catch (_) {}
+          } catch (err) {
+            lastErr = err;
+            if (!isUnknownActionErr(err?.message)) throw err;
+          }
+        }
+        if (!serverResult) {
+          throw (lastErr || new Error('Could not submit exam. Please check your internet and retry.'));
+        }
+
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
         }
 
         // Calculate score & build permanent snapshot
@@ -2285,30 +3469,39 @@
           };
         });
 
+        const sr = serverResult.result || serverResult.attempt || serverResult;
         const localScore = Number((correct * 1 - wrong * 0.25).toFixed(2));
         const finalRecord = {
-          id: serverResult?.attempt_id || attempt?.id || ('exam_' + Date.now()),
+          id: sr?.attempt_id || sr?.id || serverResult?.attempt_id || attempt?.id || ('exam_' + Date.now()),
           full_name: currentCandidate?.full_name || 'Candidate',
-          score: serverResult?.score ?? localScore,
-          correct: serverResult?.correct ?? correct,
-          wrong: serverResult?.wrong ?? wrong,
-          unanswered: serverResult?.unanswered ?? unanswered,
-          total_questions: questions.length || 70,
-          submitted_at: new Date().toISOString(),
-          questions: serverResult?.questions || qBreakdown
+          score: sr?.score ?? serverResult?.score ?? localScore,
+          correct: sr?.correct ?? sr?.correct_count ?? serverResult?.correct ?? serverResult?.correct_count ?? correct,
+          wrong: sr?.wrong ?? sr?.wrong_count ?? serverResult?.wrong ?? serverResult?.wrong_count ?? wrong,
+          unanswered: sr?.unanswered ?? sr?.unanswered_count ?? serverResult?.unanswered ?? serverResult?.unanswered_count ?? unanswered,
+          total_questions: sr?.total_questions || questions.length || 70,
+          submitted_at: sr?.submitted_at || new Date().toISOString(),
+          questions: sr?.questions || serverResult?.questions || qBreakdown
         };
 
         if (currentCandidate?.mobile) {
           saveLocalHistoryRecord(currentCandidate.mobile, finalRecord);
         }
 
+        attempt = null;
+        questions = [];
         $('examarea').classList.add('hidden');
         $('startbtn').classList.remove('hidden');
         show('candstatus', `Exam Submitted! Your Score: ${finalRecord.score} / ${finalRecord.total_questions}. Your marks & full performance report are permanently saved below.`);
+        toast('Exam submitted & saved!');
         renderCandidateHistory(currentCandidate?.mobile);
         $('myPerformanceSection').scrollIntoView({ behavior: 'smooth' });
       } catch (e) {
-        show('candstatus', e.message);
+        // Keep answers intact on screen if submit failed
+        show('candstatus', `Submit failed (${e.message}). Your answers are still safe — please tap Submit again.`, true);
+        toast('Submit failed — retry!', true);
+      } finally {
+        isSubmittingExam = false;
+        if (btn) btn.disabled = false;
       }
     }
 
@@ -2334,12 +3527,22 @@
       $('adminlogin').classList.remove('hidden');
       $('adminarea').classList.add('hidden');
       hide('adminmsg');
+      hide('adminLoginMsg');
+      updateHeaderOffset();
+
+      if (!$('adminemail').value.trim()) {
+        $('adminemail').value = 'priyunath000@gmail.com';
+      }
 
       if (sb) {
-        const { data } = await sb.auth.getSession();
-        if (data?.session) {
-          $('resumeAdminSessionBtn').classList.remove('hidden');
-        } else {
+        try {
+          const { data } = await sb.auth.getSession();
+          if (data?.session) {
+            $('resumeAdminSessionBtn').classList.remove('hidden');
+          } else {
+            $('resumeAdminSessionBtn').classList.add('hidden');
+          }
+        } catch (_) {
           $('resumeAdminSessionBtn').classList.add('hidden');
         }
       }
@@ -2352,57 +3555,97 @@
 
     async function resumeAdminSession() {
       try {
+        hide('adminLoginMsg');
         $('adminlogin').classList.add('hidden');
         $('adminarea').classList.remove('hidden');
         await loadAdmin();
       } catch (e) {
         $('adminlogin').classList.remove('hidden');
         $('adminarea').classList.add('hidden');
-        show('adminmsg', e.message);
+        show('adminLoginMsg', e.message, true);
+        show('adminmsg', e.message, true);
       }
     }
 
     async function adminLogin() {
+      const btn = $('adminLoginBtn');
       try {
         if (!sb) throw new Error('Supabase client failed to load. Check internet connection.');
         const email = $('adminemail').value.trim();
         const password = $('adminpass').value;
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Signing in…';
+        }
+        hide('adminLoginMsg');
+        hide('adminmsg');
+
         const { error } = await sb.auth.signInWithPassword({ email, password });
         if (error) throw error;
 
         $('adminlogin').classList.add('hidden');
         $('adminarea').classList.remove('hidden');
-        hide('adminmsg');
+        $('adminpass').value = '';
         await loadAdmin();
+        toast('Admin signed in');
       } catch (e) {
-        show('adminmsg', e.message);
+        show('adminLoginMsg', e.message, true);
+        show('adminmsg', e.message, true);
+        toast(e.message, true);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Secure Admin Login';
+        }
       }
     }
 
-    async function loadAdmin() {
+    async function loadAdmin(showToastFeedback = false) {
       try {
         const r = await apiAdmin('admin_dashboard');
         renderAdmin(r);
-        await loadAttendance();
+        await loadAttendance(false);
+        if (showToastFeedback) toast('Dashboard refreshed');
       } catch (e) {
-        show('adminmsg', e.message);
+        const msg = String(e?.message || '');
+        if (/unauthorized|forbidden|not\s+an\s+admin|session\s+expired|jwt/i.test(msg)) {
+          try { if (sb) await sb.auth.signOut(); } catch (_) {}
+          $('adminarea').classList.add('hidden');
+          $('adminlogin').classList.remove('hidden');
+          show('adminLoginMsg', msg, true);
+        }
+        show('adminmsg', msg, true);
+        throw e;
       }
     }
 
     function renderAdmin(r) {
       adminDashboardRaw = r || {};
-      const candidates = r.candidates || [];
+      const candidates = Array.isArray(r?.candidates) ? r.candidates : [];
       adminCandidatesCache = candidates;
-      const attempts = r.attempts || [];
+      rememberCandidateNamesFromList(candidates);
+      const attempts = Array.isArray(r?.attempts) ? r.attempts : [];
 
       const verifiedCount = candidates.filter(c => c.payment_status === 'verified').length;
       const pendingCount = candidates.length - verifiedCount;
+      const refSummary = computeVerifiedReferralsFromCandidates(candidates);
+      const starsByCandId = new Map();
+      const pendingByCandId = new Map();
+      refSummary.allEntries.forEach(entry => {
+        if (entry.id !== null && entry.id !== undefined) {
+          starsByCandId.set(String(entry.id), entry.count);
+          pendingByCandId.set(String(entry.id), entry.pendingCount || 0);
+        }
+      });
 
       $('adminstats').textContent =
-        `Total Candidates: ${candidates.length} • Payment Successful: ${verifiedCount} • Payment Pending: ${pendingCount} • Exam Attempts: ${attempts.length}`;
+        `Total Candidates: ${candidates.length} • Payment Successful: ${verifiedCount} • Payment Pending: ${pendingCount} • Exam Attempts: ${attempts.length} • Verified Referrals: ${refSummary.verifiedTotal}` +
+        (refSummary.pendingTotal > 0 ? ` (${refSummary.pendingTotal} pending)` : '');
 
       $('admincandidates').innerHTML = candidates.map(c => {
         const isVerified = c.payment_status === 'verified';
+        const refStars = starsByCandId.get(String(c.id)) || 0;
+        const refPending = pendingByCandId.get(String(c.id)) || 0;
         return `
           <div class="rowitem">
             <div>
@@ -2410,14 +3653,20 @@
               <span class="pill ${isVerified ? 'pill-success' : 'pill-pending'}" style="margin-top:4px;">
                 ${isVerified ? 'Payment Successful' : 'Payment Pending'}
               </span>
+              ${(refStars > 0 || refPending > 0)
+                ? `<span class="pill" style="margin-top:4px;margin-left:4px;">⭐ ${refStars}${refPending > 0 ? ` (+${refPending} pending)` : ''}</span>`
+                : ''
+              }
             </div>
             <div class="admin-actions">
-              <button type="button" class="btn-approve" onclick="verifyCandidatePayment('${c.id}', true)">Approve</button>
-              <button type="button" class="btn-pending" onclick="verifyCandidatePayment('${c.id}', false)">Pending</button>
+              <button type="button" class="btn-approve" data-verify-cid="${esc(c.id)}" data-verify-approve="1">Approve</button>
+              <button type="button" class="btn-pending" data-verify-cid="${esc(c.id)}" data-verify-approve="0">Pending</button>
             </div>
           </div>
         `;
       }).join('') || '<div class="muted">No candidates registered yet.</div>';
+
+      updatePublishPill(extractPublishedFlag(r?.settings, r));
     }
 
     async function verifyCandidatePayment(candidateId, approve) {
@@ -2427,39 +3676,103 @@
           approve: Boolean(approve),
           payment_status: approve ? 'verified' : 'pending'
         });
-        show('adminmsg', approve
+        const msg = approve
           ? 'Payment status updated to: Payment Successful.'
-          : 'Payment status updated to: Payment Pending.'
-        );
-        await loadAdmin();
+          : 'Payment status updated to: Payment Pending.';
+        show('adminmsg', msg);
+        toast(approve ? 'Approved: Payment Successful' : 'Marked Payment Pending');
+        await loadAdmin(false);
+        loadReferrals();
         if (token()) refreshCandidate();
       } catch (e) {
-        show('adminmsg', e.message);
+        show('adminmsg', e.message, true);
+        toast(e.message, true);
       }
     }
 
     /* =========================================================
        ADMIN DAILY ATTENDANCE SHEET
        ========================================================= */
-    async function fetchAttendanceRowsSafe(selectedDate) {
-      const dashRows = adminDashboardRaw?.attendance || adminDashboardRaw?.attendance_records || adminDashboardRaw?.daily_attendance;
-      if (Array.isArray(dashRows)) {
-        const filtered = dashRows.filter(x => {
-          const d = x.attendance_date || x.date || '';
-          return !d || String(d).slice(0, 10) === selectedDate;
-        });
-        if (filtered.length > 0) return filtered;
+    function getDashAttendanceArray() {
+      if (!adminDashboardRaw || typeof adminDashboardRaw !== 'object') return null;
+      if (Array.isArray(adminDashboardRaw.attendance)) return adminDashboardRaw.attendance;
+      if (Array.isArray(adminDashboardRaw.attendance_records)) return adminDashboardRaw.attendance_records;
+      if (Array.isArray(adminDashboardRaw.daily_attendance)) return adminDashboardRaw.daily_attendance;
+      return null;
+    }
+
+    function updateDashAttendanceCache(candidateId, mobile, selectedDate, status) {
+      const arr = getDashAttendanceArray();
+      if (!arr) return;
+      const idx = arr.findIndex(x => {
+        const d = String(x.attendance_date || x.date || '').slice(0, 10);
+        if (d && d !== selectedDate) return false;
+        return String(x.candidate_id || x.id) === String(candidateId) ||
+          (mobile && String(x.mobile || '') === String(mobile));
+      });
+      const rec = {
+        candidate_id: candidateId,
+        mobile: mobile || '',
+        attendance_date: selectedDate,
+        date: selectedDate,
+        status,
+        marked_by: 'admin'
+      };
+      if (idx >= 0) arr[idx] = { ...arr[idx], ...rec };
+      else arr.push(rec);
+    }
+
+    function clearDashAttendanceCacheForDate(selectedDate) {
+      if (!adminDashboardRaw || typeof adminDashboardRaw !== 'object') return;
+      const filterFn = x => {
+        const d = String(x.attendance_date || x.date || '').slice(0, 10);
+        return d && d !== selectedDate;
+      };
+      if (Array.isArray(adminDashboardRaw.attendance)) {
+        adminDashboardRaw.attendance = adminDashboardRaw.attendance.filter(filterFn);
+      }
+      if (Array.isArray(adminDashboardRaw.attendance_records)) {
+        adminDashboardRaw.attendance_records = adminDashboardRaw.attendance_records.filter(filterFn);
+      }
+      if (Array.isArray(adminDashboardRaw.daily_attendance)) {
+        adminDashboardRaw.daily_attendance = adminDashboardRaw.daily_attendance.filter(filterFn);
+      }
+    }
+
+    async function fetchAttendanceRowsSafe(selectedDate, forceFresh = false) {
+      // Only reuse cached adminDashboardRaw rows when NOT explicitly refreshing
+      if (!forceFresh) {
+        const dashRows = getDashAttendanceArray();
+        if (Array.isArray(dashRows)) {
+          const filtered = dashRows.filter(x => {
+            const d = x.attendance_date || x.date || '';
+            return !d || String(d).slice(0, 10) === selectedDate;
+          });
+          if (filtered.length > 0) return filtered;
+        }
       }
 
-      const readActions = ['admin_get_attendance', 'get_attendance', 'admin_attendance_sheet', 'admin_attendance'];
+      const readActions = [
+        _workingAttReadAction,
+        'admin_get_attendance',
+        'get_attendance',
+        'admin_attendance_sheet',
+        'admin_attendance'
+      ].filter((v, i, arr) => v && arr.indexOf(v) === i);
+
       for (const act of readActions) {
         try {
           const res = await apiAdmin(act, { date: selectedDate, attendance_date: selectedDate });
           const rows = Array.isArray(res)
             ? res
             : (res.rows || res.records || res.attendance || res.list || []);
-          if (Array.isArray(rows)) return rows;
-        } catch (_) {}
+          if (Array.isArray(rows)) {
+            _workingAttReadAction = act;
+            return rows;
+          }
+        } catch (err) {
+          if (!isUnknownActionErr(err?.message)) break;
+        }
       }
 
       if (sb) {
@@ -2477,21 +3790,21 @@
       return [];
     }
 
-    async function loadAttendance() {
+    async function loadAttendance(forceFresh = false) {
       try {
         const dateInput = $('attendanceDate');
         if (!dateInput.value) dateInput.value = getIndiaToday();
         const selectedDate = dateInput.value;
 
-        if (!adminCandidatesCache.length) {
+        if (forceFresh || !adminCandidatesCache.length) {
           try {
             const dash = await apiAdmin('admin_dashboard');
             adminDashboardRaw = dash;
-            adminCandidatesCache = dash.candidates || [];
+            adminCandidatesCache = Array.isArray(dash?.candidates) ? dash.candidates : [];
           } catch (_) {}
         }
 
-        const rawRows = await fetchAttendanceRowsSafe(selectedDate);
+        const rawRows = await fetchAttendanceRowsSafe(selectedDate, forceFresh);
 
         const attById = new Map();
         const attByMobile = new Map();
@@ -2509,8 +3822,8 @@
           const cid = String(c.id);
           seenIds.add(cid);
           const match = attById.get(cid) || (c.mobile ? attByMobile.get(String(c.mobile)) : null) || {};
-          const rawStatus = match.status || (isToday ? c.attendance_status : null) || 'absent';
-          const markedBy = match.marked_by || (isToday ? c.attendance_marked_by : null) || null;
+          const rawStatus = String(match.status || (isToday ? c.attendance_status : null) || 'absent').toLowerCase();
+          const markedBy = String(match.marked_by || (isToday ? c.attendance_marked_by : null) || '').toLowerCase();
           const candidateRequested = rawStatus === 'requested' || rawStatus === 'pending' ||
             (rawStatus === 'present' && markedBy === 'candidate') ||
             (isToday && hasCandidateAttendanceRequested(c.mobile, selectedDate));
@@ -2529,8 +3842,8 @@
         rawRows.forEach(item => {
           const cid = String(item.candidate_id || item.id || '');
           if (cid && seenIds.has(cid)) return;
-          const rawStatus = item.status || 'absent';
-          const markedBy = item.marked_by || null;
+          const rawStatus = String(item.status || 'absent').toLowerCase();
+          const markedBy = String(item.marked_by || '').toLowerCase();
           const isAdminPresent = rawStatus === 'present' && markedBy !== 'candidate';
           const candidateRequested = !isAdminPresent && (
             rawStatus === 'requested' || rawStatus === 'pending' ||
@@ -2573,8 +3886,8 @@
               </div>
             </div>
             <div class="att-classic-btns">
-              <button type="button" onclick="setAdminAttendance('${x.candidate_id}', 'present')">Present</button>
-              <button type="button" class="secondary" onclick="setAdminAttendance('${x.candidate_id}', 'absent')">Absent</button>
+              <button type="button" data-att-cid="${esc(x.candidate_id)}" data-att-status="present">Present</button>
+              <button type="button" class="secondary" data-att-cid="${esc(x.candidate_id)}" data-att-status="absent">Absent</button>
             </div>
           </div>
         `).join('') || '<div class="muted">No candidates registered yet.</div>';
@@ -2602,7 +3915,7 @@
             break;
           } catch (err) {
             lastErr = err;
-            if (!/unknown/i.test(err.message)) throw err;
+            if (!isUnknownActionErr(err?.message)) throw err;
           }
         }
 
@@ -2630,12 +3943,16 @@
             setCandidateAttendanceRequested(candObj.mobile, selectedDate, false);
           }
         }
+        // Keep adminDashboardRaw.attendance in sync so stale cached status never snaps back
+        updateDashAttendanceCache(candidateId, candObj?.mobile, selectedDate, status);
 
         show('attendanceMsg', `Attendance marked ${status.toUpperCase()} by Admin.`);
-        await loadAttendance();
+        toast(`Marked ${status.toUpperCase()}`);
+        await loadAttendance(false);
         if (token()) refreshCandidate();
       } catch (e) {
-        show('attendanceMsg', e.message);
+        show('attendanceMsg', e.message, true);
+        toast(e.message, true);
       }
     }
 
@@ -2667,7 +3984,7 @@
             break;
           } catch (err) {
             lastErr = err;
-            if (!/unknown/i.test(err.message)) throw err;
+            if (!isUnknownActionErr(err?.message)) throw err;
           }
         }
 
@@ -2686,23 +4003,48 @@
           }
           if (c.mobile) setCandidateAttendanceRequested(c.mobile, selectedDate, false);
         });
+        clearDashAttendanceCacheForDate(selectedDate);
+
         show('attendanceMsg', msg);
-        await loadAttendance();
+        toast("Today's attendance deleted");
+        await loadAttendance(false);
         if (token()) refreshCandidate();
       } catch (e) {
-        show('attendanceMsg', e.message);
+        show('attendanceMsg', e.message, true);
+        toast(e.message, true);
       }
     }
 
     async function loadPrivateResults() {
       try {
         $('privateResultsSummary').textContent = 'Loading private results…';
-        const r = await apiAdmin('admin_result_analysis');
-        const reports = (r.reports || []).slice().sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+        let rawReports = [];
+        try {
+          const r = await apiAdmin('admin_result_analysis');
+          rawReports = r.reports || r.results || r.attempts || r.rows || (Array.isArray(r) ? r : []);
+        } catch (err) {
+          if (!isUnknownActionErr(err?.message)) throw err;
+          const dash = adminDashboardRaw || await apiAdmin('admin_dashboard');
+          const candMap = new Map((dash.candidates || []).map(c => [String(c.id), c]));
+          rawReports = (dash.attempts || []).map(a => {
+            const c = candMap.get(String(a.candidate_id)) || {};
+            return {
+              ...a,
+              full_name: a.full_name || c.full_name || 'Candidate',
+              mobile: a.mobile || c.mobile || ''
+            };
+          });
+        }
+
+        const reports = rawReports
+          .map(normalizeHistoryRecord)
+          .filter(Boolean)
+          .sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
 
         $('privateResultsSummary').textContent = `${reports.length} submitted exam report(s) found.`;
         $('privateResultsRows').innerHTML = reports.map((rep, idx) => {
-          const qDetails = rep.questions || rep.analysis || [];
+          const qDetails = rep.questions || [];
+          const totalQ = Number(rep.total_questions || 70);
           const adminDrawerId = `adminResDrawer_${idx}`;
           return `
             <div class="attempt-card" style="margin-bottom:8px;">
@@ -2714,17 +4056,17 @@
                     Correct: ${rep.correct ?? 0} · Wrong: ${rep.wrong ?? 0} · Unanswered: ${rep.unanswered ?? 0}
                   </small>
                 </div>
-                <b style="color:var(--gold-deep);font-size:18px;">${rep.score ?? 0} / 70</b>
+                <b style="color:var(--gold-deep);font-size:18px;">${rep.score ?? 0} / ${totalQ}</b>
               </div>
               ${qDetails.length > 0 ? `
                 <button type="button" class="secondary" style="margin-top:8px;padding:6px 12px;font-size:12px;" onclick="toggleReviewDrawer('${adminDrawerId}', this)">
                   Question-wise Answers (${qDetails.length}) ▾
                 </button>
                 <div id="${adminDrawerId}" class="analysis-drawer hidden">
-                  ${qDetails.map(q => `
+                  ${qDetails.map((q, qi) => `
                     <div class="q-review-item">
-                      <b>Q${q.question_no}.</b> ${esc(q.question_en || '')}<br>
-                      <small class="muted">Selected: ${q.selected_option !== null && q.selected_option !== undefined ? 'ABCD'[q.selected_option] : 'None'} · Correct: ${q.correct_option !== null && q.correct_option !== undefined ? 'ABCD'[q.correct_option] : '-'}</small>
+                      <b>Q${q.question_no || qi + 1}.</b> ${esc(q.question_en || '')}<br>
+                      <small class="muted">Selected: ${q.selected_option !== null && q.selected_option !== undefined ? ('ABCD'[q.selected_option] || '—') : 'None'} · Correct: ${q.correct_option !== null && q.correct_option !== undefined ? ('ABCD'[q.correct_option] || '—') : '-'}</small>
                     </div>
                   `).join('')}
                 </div>
@@ -2734,52 +4076,294 @@
         }).join('') || '<div class="muted">No exam submissions yet.</div>';
       } catch (e) {
         $('privateResultsSummary').textContent = e.message;
+        toast(e.message, true);
       }
     }
 
     async function publish(state) {
+      const target = Boolean(state);
       try {
-        await apiAdmin('admin_publish_results', { published: Boolean(state) });
-        show('adminmsg', state ? 'Results published.' : 'Results unpublished.');
-        await loadAdmin();
+        const fullPayload = {
+          published: target,
+          publish: target,
+          results_published: target,
+          is_published: target,
+          leaderboard_published: target,
+          publish_results: target,
+          result_published: target,
+          show_results: target,
+          state: target,
+          value: target,
+          enabled: target,
+          active: target
+        };
+
+        let pubRes = await apiAdmin('admin_publish_results', fullPayload);
+        _lastPublishCallInfo = {
+          method: 'edge_fn',
+          sent: { published: target, publish: target, results_published: target },
+          response: pubRes
+        };
+
+        await loadAdmin(false);
+        let verifiedPub = extractPublishedFlag(adminDashboardRaw?.settings, adminDashboardRaw);
+
+        if (verifiedPub !== target) {
+          const altPayload = {
+            ...fullPayload,
+            status: target ? 'published' : 'unpublished',
+            id: adminDashboardRaw?.settings?.id ?? 1
+          };
+          try {
+            pubRes = await apiAdmin('admin_publish_results', altPayload);
+            _lastPublishCallInfo = {
+              method: 'edge_fn_alt',
+              sent: { status: altPayload.status, id: altPayload.id },
+              response: pubRes
+            };
+            await loadAdmin(false);
+            verifiedPub = extractPublishedFlag(adminDashboardRaw?.settings, adminDashboardRaw);
+          } catch (_) {}
+        }
+
+        if (verifiedPub !== target && sb) {
+          const rowId = adminDashboardRaw?.settings?.id ?? 1;
+          const dbNotes = [];
+          for (const tbl of ['exam_settings', 'settings', 'championship_settings', 'app_settings']) {
+            try {
+              const { data, error } = await sb
+                .from(tbl)
+                .update({ results_published: target })
+                .eq('id', rowId)
+                .select();
+              if (error) {
+                dbNotes.push(`${tbl}:${error.message}`);
+              } else if (Array.isArray(data) && data.length > 0) {
+                dbNotes.push(`${tbl}:updated`);
+                await loadAdmin(false);
+                verifiedPub = extractPublishedFlag(adminDashboardRaw?.settings, adminDashboardRaw);
+                if (verifiedPub === target) {
+                  _lastPublishCallInfo = { method: `direct_db:${tbl}`, updated: data[0].results_published };
+                  break;
+                }
+              } else {
+                dbNotes.push(`${tbl}:0_rows`);
+              }
+            } catch (err) {
+              dbNotes.push(`${tbl}:${err.message}`);
+            }
+          }
+          if (verifiedPub !== target) {
+            _lastPublishCallInfo = { ...(_lastPublishCallInfo || {}), dbFallback: dbNotes };
+          }
+        }
+
+        if (verifiedPub === target) {
+          const msg = target
+            ? 'Results PUBLISHED successfully!'
+            : 'Results UNPUBLISHED successfully!';
+          show('publishUploadMsg', msg);
+          show('adminmsg', msg);
+          toast(msg);
+        } else {
+          const curVal = adminDashboardRaw?.settings?.results_published;
+          const msg = `Backend returned OK, lekin database mein settings.results_published abhi bhi "${curVal}" hai. Edge Function "championship-api" (admin_publish_results) server side update nahi kar raha — "Check Feed" dabakar "Copy Log" bhej dein (ya Supabase Edge Function code bhejein).`;
+          show('publishUploadMsg', msg, true);
+          show('adminmsg', msg, true);
+          toast('Server did not flip results_published', true);
+        }
+
+        await loadLeaderboard(true);
       } catch (e) {
-        show('adminmsg', e.message);
+        show('publishUploadMsg', e.message, true);
+        show('adminmsg', e.message, true);
+        toast(e.message, true);
+      }
+    }
+
+    async function checkLeaderboardFeed() {
+      const box = $('feedDiagBox');
+      const copyBtn = $('copyDiagBtn');
+      if (!box) return;
+      box.classList.remove('hidden');
+      if (copyBtn) copyBtn.classList.remove('hidden');
+      box.textContent = 'Checking backend settings, referrals & public leaderboard feed…';
+
+      const lines = [];
+      try {
+        const dash = await apiAdmin('admin_dashboard');
+        adminDashboardRaw = dash;
+        const st = dash?.settings || {};
+        lines.push(`Settings: results_published=${JSON.stringify(st.results_published)} | id=${st.id} | keys=[${Object.keys(st).join(',')}]`);
+        if (_lastPublishCallInfo) {
+          lines.push(`Last Publish: ${JSON.stringify(_lastPublishCallInfo)}`);
+        }
+        const atts = Array.isArray(dash?.attempts) ? dash.attempts : [];
+        const subCount = atts.filter(a => a && (a.submitted_at || a.completed_at || a.status === 'submitted')).length;
+        lines.push(`Attempts: ${atts.length} (submitted=${subCount}) | keys=[${atts[0] ? Object.keys(atts[0]).join(',') : 'none'}]`);
+
+        const cands = Array.isArray(dash?.candidates) ? dash.candidates : [];
+        const refSum = computeVerifiedReferralsFromCandidates(cands);
+        const candKeys = cands[0] ? Object.keys(cands[0]).filter(k => !/token|mobile|phone|email/i.test(k)) : [];
+        lines.push('--- Referrals Debug ---');
+        lines.push(`Admin Candidates: ${cands.length} | with_referred_by=${refSum.withReferredBy} | verified_refs=${refSum.verifiedTotal} | pending_refs=${refSum.pendingTotal}`);
+        lines.push(`Match Stats: ${JSON.stringify(refSum.matchStats)}`);
+        lines.push(`Admin Candidate Keys: [${candKeys.join(',')}]`);
+        if (refSum.champions.length) {
+          lines.push(`Admin Computed Stars: ${refSum.champions.slice(0, 5).map(x => `${x.full_name}:${x.count}`).join(', ')}`);
+        }
+      } catch (e) {
+        lines.push(`Admin Dashboard Err: ${e.message}`);
+      }
+
+      try {
+        const pubRef = await anonApi('referrals', {}, 6000);
+        const topKeys = pubRef && typeof pubRef === 'object' ? Object.keys(pubRef) : [typeof pubRef];
+        const shape = {};
+        if (pubRef && typeof pubRef === 'object' && !Array.isArray(pubRef)) {
+          for (const [k, v] of Object.entries(pubRef)) {
+            if (Array.isArray(v)) {
+              const sk = v[0] && typeof v[0] === 'object' ? Object.keys(v[0]).filter(f => !/token|mobile|phone|email|utr/i.test(f)) : [];
+              shape[k] = `arr(${v.length})[${sk.join(',')}]`;
+            } else {
+              shape[k] = typeof v;
+            }
+          }
+        }
+        lines.push(`Anon POST referrals: keys=[${topKeys.join(',')}] shape=${JSON.stringify(shape)}`);
+      } catch (e) {
+        lines.push(`Anon POST referrals ERR: ${e.message}`);
+      }
+      if (_lastReferralDiag) {
+        lines.push(`Last loadReferrals: ${JSON.stringify(_lastReferralDiag)}`);
+      }
+      lines.push(`Name Map Size: ${_candidateNameMap.size}`);
+
+      lines.push('--- Anon REST DB Tables ---');
+      for (const tbl of ['exam_settings', 'exam_attempts', 'public_result_sheet', 'candidates', 'referral_leaderboard']) {
+        try {
+          const data = await anonGet(`${SUPABASE_URL}/rest/v1/${tbl}?select=*&limit=5`, 5000);
+          const arr = Array.isArray(data) ? data : [];
+          const sk = arr[0] && typeof arr[0] === 'object' ? Object.keys(arr[0]).filter(f => !/token|mobile|phone|email|utr/i.test(f)) : [];
+          if (tbl === 'referral_leaderboard' && arr.length > 0) {
+            const sample = arr.map(r => `${r.full_name || r.candidate_id}:stars=${JSON.stringify(r.stars)}`).join(', ');
+            lines.push(`DB ${tbl}: rows=${arr.length} [${sk.join(',')}] sample={${sample}}`);
+          } else {
+            lines.push(`DB ${tbl}: rows=${arr.length}${sk.length ? ` [${sk.join(',')}]` : ''}`);
+          }
+        } catch (e) {
+          lines.push(`DB ${tbl}: ${e.message}`);
+        }
+      }
+
+      box.textContent = lines.join('\n');
+    }
+
+    async function copyDiagOutput() {
+      const box = $('feedDiagBox');
+      if (!box) return;
+      const text = box.textContent || '';
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        toast('Diagnostic log copied!');
+      } catch (_) {
+        toast('Select & copy from black box', true);
       }
     }
 
     async function uploadPaper() {
       try {
         const raw = $('paperjson').value.trim();
+        if (!raw) throw new Error('Please paste your 70-question JSON array first.');
         const parsed = JSON.parse(raw);
         if (!Array.isArray(parsed) || parsed.length === 0) {
           throw new Error('Please paste a valid JSON array of questions.');
         }
+        for (let i = 0; i < parsed.length; i++) {
+          const q = parsed[i];
+          if (!q || !Array.isArray(q.options) || q.options.length !== 4) {
+            throw new Error(`Question #${i + 1} must have an "options" array of 4 items.`);
+          }
+          const c = Number(q.correct_option);
+          if (!Number.isInteger(c) || c < 0 || c > 3) {
+            throw new Error(`Question #${i + 1} must have "correct_option" as 0, 1, 2, or 3.`);
+          }
+        }
         await apiAdmin('admin_upload_paper', { questions: parsed });
-        show('adminmsg', `Uploaded ${parsed.length} questions successfully.`);
+        const msg = `Uploaded ${parsed.length} questions successfully.`;
+        show('publishUploadMsg', msg);
+        show('adminmsg', msg);
+        toast(msg);
       } catch (e) {
-        show('adminmsg', e.message);
+        show('publishUploadMsg', e.message, true);
+        show('adminmsg', e.message, true);
+        toast(e.message, true);
       }
     }
 
     async function adminLogout() {
-      if (sb) await sb.auth.signOut();
+      try {
+        if (sb) await sb.auth.signOut();
+      } catch (_) {}
+      adminCandidatesCache = [];
+      adminDashboardRaw = null;
+      _workingAttReadAction = null;
+      $('admincandidates').innerHTML = '';
+      $('attendanceRows').innerHTML = '<div class="muted">Loading attendance sheet…</div>';
+      $('privateResultsRows').innerHTML = '';
+      $('adminpass').value = '';
       $('adminarea').classList.add('hidden');
       $('adminlogin').classList.remove('hidden');
       $('resumeAdminSessionBtn').classList.add('hidden');
+      hide('publishUploadMsg');
+      show('adminLoginMsg', 'Logged out safely.');
       show('adminmsg', 'Logged out safely.');
+      toast('Logged out safely');
     }
 
     /* =========================================================
-       INITIALIZATION
+       EVENT DELEGATION & INITIALIZATION
        ========================================================= */
-    (function init() {
-      const nextBtn = $('welcomeNextBtn');
-      if (nextBtn) {
-        nextBtn.addEventListener('click', enterArena);
+    document.addEventListener('click', function (ev) {
+      if (!ev.target || typeof ev.target.closest !== 'function') return;
+      const btn = ev.target.closest('button');
+      if (!btn) return;
+
+      if (btn.dataset.verifyCid !== undefined && btn.dataset.verifyApprove !== undefined) {
+        verifyCandidatePayment(btn.dataset.verifyCid, btn.dataset.verifyApprove === '1');
+        return;
       }
+
+      if (btn.dataset.attCid !== undefined && btn.dataset.attStatus) {
+        setAdminAttendance(btn.dataset.attCid, btn.dataset.attStatus);
+      }
+    });
+
+    document.addEventListener('change', function (ev) {
+      if (ev.target && ev.target.matches('input[type="radio"][name^="q_"]')) {
+        updateExamAnsweredCount();
+      }
+    });
+
+    window.addEventListener('resize', updateHeaderOffset);
+
+    (function init() {
+      updateHeaderOffset();
       if ($('attendanceDate')) {
         $('attendanceDate').value = getIndiaToday();
       }
+      loadLeaderboard();
       loadReferrals();
       refreshCandidate();
       startCandidatePolling();
