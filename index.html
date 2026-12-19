@@ -1528,7 +1528,14 @@
         if (!r) throw (lastErr || new Error('Registration action not found on server.'));
 
         if (r.candidate_token) setToken(r.candidate_token);
-        const cand = r.candidate || { id: r.candidate_id || mobile, full_name, mobile, payment_status: r.payment_status || 'pending' };
+        const serverCand = r.candidate || {};
+        const cand = {
+          ...serverCand,
+          id: serverCand.id || r.candidate_id || mobile,
+          full_name: serverCand.full_name || full_name,
+          mobile: serverCand.mobile || mobile,
+          payment_status: serverCand.payment_status || r.payment_status || 'pending'
+        };
         currentCandidate = cand;
         saveLocalCandidateProfile(cand);
         updatePaymentUI(cand);
@@ -1622,11 +1629,11 @@
       if (!foundCand) throw new Error('No candidate account found for this mobile number. Please register first.');
 
       if (foundToken) setToken(foundToken);
-      currentCandidate = foundCand;
-      saveLocalCandidateProfile(foundCand);
+      currentCandidate = { ...foundCand, mobile: foundCand.mobile || mobile };
+      saveLocalCandidateProfile(currentCandidate);
       if (Array.isArray(backendHistory)) backendHistory.forEach(item => saveLocalHistoryRecord(mobile, item));
-      await syncCandidateAttemptsFromSources(foundCand);
-      if (msgTargetId) show(msgTargetId, `Welcome back, ${foundCand.full_name}!`);
+      await syncCandidateAttemptsFromSources(currentCandidate);
+      if (msgTargetId) show(msgTargetId, `Welcome back, ${currentCandidate.full_name}!`);
       await refreshCandidate();
     }
 
@@ -1644,13 +1651,39 @@
       const t = token();
       const lastMob = safeGet('adre_last_mobile') || '';
       if (!currentCandidate && lastMob) currentCandidate = getLocalCandidateProfile(lastMob);
+      const savedMobile = (currentCandidate && currentCandidate.mobile) || lastMob || '';
 
       if (t) {
         try {
           const r = await api('candidate_status');
-          if (r.candidate) { currentCandidate = { ...(currentCandidate || {}), ...r.candidate }; saveLocalCandidateProfile(currentCandidate); }
+          if (r.candidate) {
+            currentCandidate = {
+              ...(currentCandidate || {}),
+              ...r.candidate,
+              mobile: r.candidate.mobile || savedMobile
+            };
+            saveLocalCandidateProfile(currentCandidate);
+          }
           const remoteAttempts = r.attempts || r.history || r.past_attempts || [];
           if (Array.isArray(remoteAttempts) && currentCandidate?.mobile) remoteAttempts.forEach(a => saveLocalHistoryRecord(currentCandidate.mobile, a));
+        } catch (_) {}
+      }
+
+      // Always double-check live payment_status from Supabase candidates table
+      if (sb && currentCandidate && (currentCandidate.id || savedMobile)) {
+        try {
+          const q = currentCandidate.mobile
+            ? sb.from('candidates').select('id, full_name, mobile, payment_status').eq('mobile', currentCandidate.mobile).maybeSingle()
+            : sb.from('candidates').select('id, full_name, mobile, payment_status').eq('id', currentCandidate.id).maybeSingle();
+          const { data } = await q;
+          if (data) {
+            currentCandidate = {
+              ...currentCandidate,
+              ...data,
+              mobile: data.mobile || currentCandidate.mobile || savedMobile
+            };
+            saveLocalCandidateProfile(currentCandidate);
+          }
         } catch (_) {}
       }
 
@@ -1666,12 +1699,13 @@
       }
 
       const isVerified = currentCandidate.payment_status === 'verified';
-      $('candHeaderSub').textContent = `${currentCandidate.full_name} • ${currentCandidate.mobile}`;
-      if ($('portalMobileInput') && !$('portalMobileInput').value) $('portalMobileInput').value = currentCandidate.mobile;
+      const displayMob = currentCandidate.mobile || savedMobile || '—';
+      $('candHeaderSub').textContent = `${currentCandidate.full_name} • ${displayMob}`;
+      if ($('portalMobileInput') && !$('portalMobileInput').value && displayMob !== '—') $('portalMobileInput').value = displayMob;
 
       $('candstatus').textContent = isVerified
-        ? `Welcome ${currentCandidate.full_name} (${currentCandidate.mobile}) — Payment Successful! You can start your mock exam or review your past marks below.`
-        : `Welcome ${currentCandidate.full_name} (${currentCandidate.mobile}) — Payment Pending. Once Admin approves your ₹10 fee, the exam button unlocks automatically.`;
+        ? `Welcome ${currentCandidate.full_name} (${displayMob}) — Payment Successful! You can start your mock exam or review your past marks below.`
+        : `Welcome ${currentCandidate.full_name} (${displayMob}) — Payment Pending. Once Admin approves your ₹10 fee, the exam button unlocks automatically.`;
 
       if (isVerified) $('startbtn').classList.remove('hidden'); else $('startbtn').classList.add('hidden');
 
@@ -1679,7 +1713,7 @@
       const attStatus = currentCandidate.attendance_status || 'absent';
       const attMarkedBy = currentCandidate.attendance_marked_by || '';
       const isAdminApprovedPresent = attStatus === 'present' && attMarkedBy !== 'candidate';
-      const isRequested = !isAdminApprovedPresent && (attStatus === 'requested' || attStatus === 'pending' || hasCandidateAttendanceRequested(currentCandidate.mobile, today));
+      const isRequested = !isAdminApprovedPresent && (attStatus === 'requested' || attStatus === 'pending' || hasCandidateAttendanceRequested(displayMob, today));
 
       const attPill = $('studentAttendanceStatus');
       const attBtn = $('studentAttendanceButton');
@@ -1693,7 +1727,7 @@
         attPill.className = 'pill pill-danger'; attPill.textContent = '🔴 ABSENT';
         attBtn.disabled = false; attBtn.textContent = 'Mark Present';
       }
-      renderCandidateHistory(currentCandidate.mobile);
+      renderCandidateHistory(displayMob !== '—' ? displayMob : null);
     }
 
     async function markMyAttendance() {
