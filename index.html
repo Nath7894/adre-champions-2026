@@ -1189,6 +1189,7 @@
     }
 
     function isUnknownActionErr(msg) { return /unknown\s*(admin\s*)?action|not\s*found|invalid\s*action/i.test(String(msg || '')); }
+    function isNetworkErr(msg) { return /failed\s*to\s*fetch|network|load\s*failed|cors|timeout/i.test(String(msg || '')); }
     function isCoerceSingleErr(msg) { return /cannot\s*coerce\s*the\s*result\s*to\s*a\s*single\s*json\s*object/i.test(String(msg || '')); }
 
     function handleQrError(img) {
@@ -1519,13 +1520,27 @@
         let lastErr = null;
         for (const act of regActions) {
           try { r = await api(act, payload); if (r) break; }
-          catch (err) { lastErr = err; if (!isUnknownActionErr(err?.message)) throw err; }
+          catch (err) {
+            lastErr = err;
+            if (isNetworkErr(err?.message)) break;
+            if (!isUnknownActionErr(err?.message)) throw err;
+          }
         }
         if (!r && sb) {
-          const { data, error } = await sb.from('candidates').insert({ full_name, mobile, referral_id: referred_by || null, payment_status: 'pending' }).select().maybeSingle();
-          if (!error && data) r = { candidate: data };
+          // Check if mobile already exists first
+          const { data: existing } = await sb.from('candidates').select('*').eq('mobile', mobile).maybeSingle();
+          if (existing) {
+            r = { candidate: existing };
+          } else {
+            const { data, error } = await sb.from('candidates').insert({ full_name, mobile, referral_id: referred_by || null, payment_status: 'pending' }).select().maybeSingle();
+            if (!error && data) r = { candidate: data };
+          }
         }
-        if (!r) throw (lastErr || new Error('Registration action not found on server.'));
+        if (!r) {
+          throw new Error(isNetworkErr(lastErr?.message)
+            ? 'Network / Server connection failed. Please check your internet and try again.'
+            : (lastErr?.message || 'Registration action not found on server.'));
+        }
 
         if (r.candidate_token) setToken(r.candidate_token);
         const serverCand = r.candidate || {};
@@ -1669,7 +1684,6 @@
         } catch (_) {}
       }
 
-      // Always double-check live payment_status from Supabase candidates table
       if (sb && currentCandidate && (currentCandidate.id || savedMobile)) {
         try {
           const q = currentCandidate.mobile
@@ -1807,7 +1821,10 @@
           try {
             r = await api(act, { candidate_id: currentCandidate.id, mobile: currentCandidate.mobile });
             if (r && (r.questions || r.paper || r.attempt)) break;
-          } catch (err) { lastErr = err; }
+          } catch (err) {
+            lastErr = err;
+            if (isNetworkErr(err?.message)) break;
+          }
         }
         if ((!r || !(r.questions || r.paper)) && sb) {
           try {
@@ -1884,9 +1901,6 @@
       } catch (e) { show('candstatus', e.message, true); }
     }
 
-    /* =========================================================
-       ADMIN CONTROL ROOM (AUTO-RESUME SESSION)
-       ========================================================= */
     function toggleAdminPass() {
       const inp = $('adminpass');
       const btn = document.querySelector('.pass-toggle');
@@ -1993,7 +2007,7 @@
           await apiAdmin('admin_verify_payment', { candidate_id: candidateId, approve: Boolean(approve), payment_status: approve ? 'verified' : 'pending' });
           updated = true;
         } catch (err) {
-          if (sb && (isCoerceSingleErr(err?.message) || isUnknownActionErr(err?.message))) {
+          if (sb && (isCoerceSingleErr(err?.message) || isUnknownActionErr(err?.message) || isNetworkErr(err?.message))) {
             const { error } = await sb.from('candidates').update({ payment_status: approve ? 'verified' : 'pending' }).eq('id', candidateId);
             if (!error) updated = true; else throw err;
           } else throw err;
@@ -2074,7 +2088,7 @@
             saved = true; break;
           } catch (err) {
             lastErr = err;
-            if (!isUnknownActionErr(err?.message) && !isCoerceSingleErr(err?.message)) break;
+            if (!isUnknownActionErr(err?.message) && !isCoerceSingleErr(err?.message) && !isNetworkErr(err?.message)) break;
           }
         }
         if (!saved && sb) {
