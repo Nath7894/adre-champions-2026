@@ -115,9 +115,12 @@
 
     .header-btn:hover { background: #2b271e; }
 
-    /* HERO */
+    /* HERO WITH ASSAM BACKGROUND IMAGE SUPPORT */
     .hero-band {
-      background: radial-gradient(circle at 80% 10%, #241f14 0%, #141414 55%, #111111 100%);
+      background:
+        linear-gradient(90deg, rgba(16, 15, 12, 0.92) 0%, rgba(18, 17, 13, 0.72) 55%, rgba(16, 15, 12, 0.48) 100%),
+        url('hero-bg.png') center/cover no-repeat,
+        radial-gradient(circle at 80% 10%, #241f14 0%, #141414 55%, #111111 100%);
       color: var(--white);
       padding: 36px max(5vw, 20px) 44px;
       border-bottom: 1px solid #2b2820;
@@ -719,6 +722,154 @@
       .grid { grid-template-columns: 1fr; }
       .hero-band { padding: 28px 18px 36px; }
     }
+
+    /* =========================================================
+       NEW AXOM EXAMNEST THEME (CATEGORY STRIP & EXPLORE RESOURCES)
+       ========================================================= */
+    .cat-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-top: 22px;
+    }
+
+    .cat-tile {
+      background: #171612;
+      border: 1px solid rgba(212, 169, 78, 0.5);
+      border-radius: 12px;
+      padding: 10px 4px;
+      text-align: center;
+      color: #f5ebd4;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform .15s ease, background .15s ease;
+    }
+
+    .cat-tile:hover, .cat-tile.active {
+      background: #262217;
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .cat-tile svg {
+      width: 22px;
+      height: 22px;
+      color: #f5ebd4;
+    }
+
+    .cat-tile span {
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .resources-head {
+      text-align: center;
+      margin: 8px 0 18px;
+    }
+
+    .resources-head h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--text-dark);
+    }
+
+    .resources-underline {
+      width: 48px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--gold);
+      margin: 8px auto 0;
+    }
+
+    .resources-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .res-card {
+      background: var(--white);
+      border: 1px solid #ece5d5;
+      border-radius: 16px;
+      padding: 16px 14px;
+      box-shadow: 0 6px 20px rgba(20, 20, 20, 0.04);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color .15s ease, transform .15s ease;
+    }
+
+    .res-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .res-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #faf4e6;
+      border: 1px solid #eadcc0;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: var(--gold-deep);
+    }
+
+    .res-card b {
+      display: block;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--text-dark);
+      margin-bottom: 2px;
+    }
+
+    .res-card small {
+      display: block;
+      font-size: 11.5px;
+      line-height: 1.3;
+      color: var(--text-muted);
+    }
+
+    .platform-banner {
+      background: #141414;
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      border: 1px solid #2e2a20;
+      text-align: center;
+    }
+
+    .platform-banner .tag-pill {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 4px 14px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #e5b94c, #d4a94e);
+      color: #141414;
+      font-weight: 900;
+      font-size: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .cat-strip { grid-template-columns: repeat(3, 1fr); }
+    }
   </style>
 </head>
 <body class="welcome-open">
@@ -785,19 +936,89 @@
   <section id="entryHero" class="hero-band">
     <div class="hero-inner">
       <div class="eyebrow">THE KNOWLEDGE ARENA</div>
-      <h1>PROVE YOURSELF.<span class="gold-line">BE THE CHAMPION.</span></h1>
-      <p class="hero-sub">Challenge your knowledge. Test your speed. Measure your performance.</p>
-      <button type="button" class="cta-hero-btn" id="heroStartBtn" onclick="handleHeroStart()">
-        <span class="cta-hero-main">START MOCK TEST</span>
-        <span class="cta-hero-sub">ENTER THE ARENA &nbsp;→</span>
-      </button>
-      <div class="hero-foot-tag">ADRE GRADE III &amp; IV &bull; 2026</div>
+      <h1>PREPARE BETTER.<span class="gold-line">SCORE HIGHER.</span></h1>
+      <p class="hero-sub">Quality Study Material, Practice Sets and Mock Tests for Assam Competitive Exams.</p>
     </div>
   </section>
 
   <!-- MAIN IVORY BODY -->
   <main>
     <div id="entryBody">
+      <!-- EXPLORE RESOURCES (WITH MY MARKS & ATTENDANCE) -->
+      <div class="resources-head">
+        <h2>EXPLORE RESOURCES</h2>
+        <div class="resources-underline"></div>
+      </div>
+
+      <div class="resources-grid">
+        <div class="res-card" onclick="openMyPerformance()">
+          <div class="res-icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="4" y="12" width="4" height="8" rx="1"/>
+              <rect x="10" y="8" width="4" height="12" rx="1"/>
+              <rect x="16" y="4" width="4" height="16" rx="1"/>
+            </svg>
+          </div>
+          <div>
+            <b>My Marks</b>
+            <small>Check your scores &amp; performance report</small>
+          </div>
+        </div>
+
+        <div class="res-card" onclick="handleHeroStart()">
+          <div class="res-icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+              <polyline points="2 17 12 22 22 17"/>
+              <polyline points="2 12 12 17 22 12"/>
+            </svg>
+          </div>
+          <div>
+            <b>MCQs</b>
+            <small>Practice exam-focused questions</small>
+          </div>
+        </div>
+
+        <div class="res-card" onclick="startExamFromHome()">
+          <div class="res-icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3" width="20" height="14" rx="2"/>
+              <polygon points="10 8 15 10 10 12 10 8" fill="currentColor"/>
+              <line x1="8" y1="21" x2="16" y2="21"/>
+              <line x1="12" y1="17" x2="12" y2="21"/>
+            </svg>
+          </div>
+          <div>
+            <b>Mock Tests</b>
+            <small>Full-length &amp; subject-wise tests</small>
+          </div>
+        </div>
+
+        <div class="res-card" onclick="openAttendanceSection()">
+          <div class="res-icon-box">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+              <polyline points="9 16 11 18 15 14"/>
+            </svg>
+          </div>
+          <div>
+            <b>Attendance</b>
+            <small>Mark daily attendance &amp; view status</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="platform-banner">
+        <span style="font-size:28px;">🎯</span>
+        <div>
+          <div style="font-weight:900;font-size:15px;">Every Exam. One Platform.</div>
+          <span class="tag-pill">Your Success in Assam.</span>
+        </div>
+      </div>
+
       <h2 class="section-kicker">YOUR EXAM CHALLENGE</h2>
 
       <section class="challenge-grid">
@@ -1329,6 +1550,11 @@
     function openMyPerformance() {
       showDashboard();
       setTimeout(() => { const sec = $('myPerformanceSection'); if (sec) sec.scrollIntoView({ behavior: 'smooth' }); }, 150);
+    }
+
+    function openAttendanceSection() {
+      showDashboard();
+      setTimeout(() => { const sec = $('studentAttendance'); if (sec) sec.scrollIntoView({ behavior: 'smooth' }); }, 150);
     }
 
     function handleHeroStart() {
