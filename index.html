@@ -1412,6 +1412,7 @@
     function isUnknownActionErr(msg) { return /unknown\s*(admin\s*)?action|not\s*found|invalid\s*action/i.test(String(msg || '')); }
     function isNetworkErr(msg) { return /failed\s*to\s*fetch|network|load\s*failed|cors|timeout/i.test(String(msg || '')); }
     function isCoerceSingleErr(msg) { return /cannot\s*coerce\s*the\s*result\s*to\s*a\s*single\s*json\s*object/i.test(String(msg || '')); }
+    function isAlreadyRegisteredErr(msg) { return /already\s*registered|duplicate|unique\s*constraint/i.test(String(msg || '')); }
 
     function handleQrError(img) {
       if (img.dataset.fallbackStep !== '1') { img.dataset.fallbackStep = '1'; img.src = 'qr.png'; return; }
@@ -1742,10 +1743,10 @@
 
     async function registerCandidate() {
       const btn = $('createAccountBtn');
+      const full_name = $('name').value.trim();
+      const mobile = $('mobile').value.replace(/\D/g, '');
+      const referred_by = $('referral').value || null;
       try {
-        const full_name = $('name').value.trim();
-        const mobile = $('mobile').value.replace(/\D/g, '');
-        const referred_by = $('referral').value || null;
         if (!full_name) throw new Error('Please enter your full name.');
         if (mobile.length !== 10) throw new Error('Please enter a valid 10-digit mobile number.');
 
@@ -1760,6 +1761,12 @@
           try { r = await api(act, payload); if (r) break; }
           catch (err) {
             lastErr = err;
+            if (isAlreadyRegisteredErr(err?.message)) {
+              // Automatically log in the candidate instead of showing an error
+              await performMobileLookup(mobile, 'regmsg');
+              toast('Account loaded successfully!');
+              return;
+            }
             if (isNetworkErr(err?.message)) break;
             if (!isUnknownActionErr(err?.message)) throw err;
           }
@@ -1795,6 +1802,13 @@
         toast('Account created!');
         await refreshCandidate();
       } catch (e) {
+        if (isAlreadyRegisteredErr(e?.message) && mobile.length === 10) {
+          try {
+            await performMobileLookup(mobile, 'regmsg');
+            toast('Account loaded successfully!');
+            return;
+          } catch (_) {}
+        }
         show('regmsg', e.message, true);
         toast(e.message, true);
         updatePaymentUI(currentCandidate);
