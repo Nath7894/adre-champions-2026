@@ -1762,7 +1762,6 @@
           catch (err) {
             lastErr = err;
             if (isAlreadyRegisteredErr(err?.message)) {
-              // Automatically log in the candidate instead of showing an error
               await performMobileLookup(mobile, 'regmsg');
               toast('Account loaded successfully!');
               return;
@@ -1830,9 +1829,7 @@
         const el = $('name'); if (el) el.focus();
         return;
       }
-      if (currentCandidate && currentCandidate.payment_status === 'verified') {
-        await startExam();
-      }
+      await startExam();
     }
 
     async function syncCandidateAttemptsFromSources(cand) {
@@ -1918,15 +1915,19 @@
       const lastMob = safeGet('adre_last_mobile') || '';
       if (!currentCandidate && lastMob) currentCandidate = getLocalCandidateProfile(lastMob);
       const savedMobile = (currentCandidate && currentCandidate.mobile) || lastMob || '';
+      const wasVerified = currentCandidate?.payment_status === 'verified';
+      let isVerifiedNow = wasVerified;
 
       if (t) {
         try {
           const r = await api('candidate_status');
           if (r.candidate) {
+            if (r.candidate.payment_status === 'verified') isVerifiedNow = true;
             currentCandidate = {
               ...(currentCandidate || {}),
               ...r.candidate,
-              mobile: r.candidate.mobile || savedMobile
+              mobile: r.candidate.mobile || savedMobile,
+              payment_status: isVerifiedNow ? 'verified' : (r.candidate.payment_status || 'pending')
             };
             saveLocalCandidateProfile(currentCandidate);
           }
@@ -1937,15 +1938,22 @@
 
       if (sb && currentCandidate && (currentCandidate.id || savedMobile)) {
         try {
-          const q = currentCandidate.mobile
-            ? sb.from('candidates').select('id, full_name, mobile, payment_status').eq('mobile', currentCandidate.mobile).maybeSingle()
-            : sb.from('candidates').select('id, full_name, mobile, payment_status').eq('id', currentCandidate.id).maybeSingle();
-          const { data } = await q;
+          let data = null;
+          if (savedMobile) {
+            const res = await sb.from('candidates').select('id, full_name, mobile, payment_status').eq('mobile', savedMobile).maybeSingle();
+            if (res.data) data = res.data;
+          }
+          if (!data && currentCandidate.id && String(currentCandidate.id).length > 10) {
+            const res = await sb.from('candidates').select('id, full_name, mobile, payment_status').eq('id', currentCandidate.id).maybeSingle();
+            if (res.data) data = res.data;
+          }
           if (data) {
+            if (data.payment_status === 'verified') isVerifiedNow = true;
             currentCandidate = {
               ...currentCandidate,
               ...data,
-              mobile: data.mobile || currentCandidate.mobile || savedMobile
+              mobile: data.mobile || currentCandidate.mobile || savedMobile,
+              payment_status: isVerifiedNow ? 'verified' : (data.payment_status || 'pending')
             };
             saveLocalCandidateProfile(currentCandidate);
           }
@@ -2058,11 +2066,12 @@
       if (candidatePoll) clearInterval(candidatePoll);
       candidatePoll = setInterval(() => {
         if (currentCandidate && currentCandidate.payment_status !== 'verified') refreshCandidate();
-      }, 12000);
+      }, 10000);
     }
 
     async function startExam() {
       try {
+        await refreshCandidate();
         if (!currentCandidate || currentCandidate.payment_status !== 'verified') {
           throw new Error('Payment must be verified by Admin before starting the mock test.');
         }
