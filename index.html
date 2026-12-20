@@ -465,6 +465,14 @@
 
     .notice.error { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
 
+    .diag-line {
+      font-size: 11px;
+      color: #7c7260;
+      margin-top: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      word-break: break-word;
+    }
+
     .list { display: grid; gap: 10px; }
 
     .rowitem {
@@ -1154,6 +1162,7 @@
       </div>
 
       <div id="candstatus" class="notice">Register or login with your mobile number to access your dashboard &amp; old marks.</div>
+      <div id="candDiag" class="diag-line"></div>
 
       <div id="candPaymentBox" class="hidden" style="margin:14px 0;">
         <button type="button" id="candPaymentBtn" class="wide" onclick="showEntry()">Payment Pending — Create Candidate Account</button>
@@ -1398,6 +1407,11 @@
     }
 
     function hide(id) { const el = $(id); if (el) el.classList.add('hidden'); }
+
+    function setDiag(text) {
+      const el = $('candDiag');
+      if (el) el.textContent = text || '';
+    }
 
     function toast(msg, isErr) {
       const el = $('toastBar');
@@ -1917,11 +1931,13 @@
       const savedMobile = (currentCandidate && currentCandidate.mobile) || lastMob || '';
       const wasVerified = currentCandidate?.payment_status === 'verified';
       let isVerifiedNow = wasVerified;
+      const diag = [];
 
       if (t) {
         try {
           const r = await api('candidate_status');
           if (r.candidate) {
+            diag.push(`API:${r.candidate.payment_status || 'none'}`);
             if (r.candidate.payment_status === 'verified') isVerifiedNow = true;
             currentCandidate = {
               ...(currentCandidate || {}),
@@ -1930,10 +1946,16 @@
               payment_status: isVerifiedNow ? 'verified' : (r.candidate.payment_status || 'pending')
             };
             saveLocalCandidateProfile(currentCandidate);
+          } else {
+            diag.push('API:empty');
           }
           const remoteAttempts = r.attempts || r.history || r.past_attempts || [];
           if (Array.isArray(remoteAttempts) && currentCandidate?.mobile) remoteAttempts.forEach(a => saveLocalHistoryRecord(currentCandidate.mobile, a));
-        } catch (_) {}
+        } catch (err) {
+          diag.push(`API:err(${err.message})`);
+        }
+      } else {
+        diag.push('Token:missing');
       }
 
       if (sb && currentCandidate && (currentCandidate.id || savedMobile)) {
@@ -1942,12 +1964,16 @@
           if (savedMobile) {
             const res = await sb.from('candidates').select('id, full_name, mobile, payment_status').eq('mobile', savedMobile).maybeSingle();
             if (res.data) data = res.data;
+            else if (res.error) diag.push(`DBm:err(${res.error.message})`);
+            else diag.push('DBm:null');
           }
           if (!data && currentCandidate.id && String(currentCandidate.id).length > 10) {
             const res = await sb.from('candidates').select('id, full_name, mobile, payment_status').eq('id', currentCandidate.id).maybeSingle();
             if (res.data) data = res.data;
+            else if (res.error) diag.push(`DBi:err(${res.error.message})`);
           }
           if (data) {
+            diag.push(`DB:${data.payment_status}`);
             if (data.payment_status === 'verified') isVerifiedNow = true;
             currentCandidate = {
               ...currentCandidate,
@@ -1957,11 +1983,14 @@
             };
             saveLocalCandidateProfile(currentCandidate);
           }
-        } catch (_) {}
+        } catch (err) {
+          diag.push(`DB:ex(${err.message})`);
+        }
       }
 
       if (currentCandidate) await syncCandidateAttemptsFromSources(currentCandidate);
       updatePaymentUI(currentCandidate);
+      setDiag(diag.length ? `Sync: ${diag.join(' | ')}` : '');
 
       if (!currentCandidate) {
         $('candHeaderSub').textContent = 'Login with your mobile number to take exams & view all past marks.';
@@ -1980,7 +2009,7 @@
         ? `Welcome ${currentCandidate.full_name} (${displayMob}) — Payment Successful! You can start your mock exam or review your past marks below.`
         : `Welcome ${currentCandidate.full_name} (${displayMob}) — Payment Pending. Once Admin approves your ₹10 fee, the exam button unlocks automatically.`;
 
-      if (isVerified) $('startbtn').classList.remove('hidden'); else $('startbtn').classList.add('hidden');
+      $('startbtn').classList.remove('hidden');
 
       const today = getIndiaToday();
       const attStatus = currentCandidate.attendance_status || 'absent';
@@ -2072,27 +2101,39 @@
     async function startExam() {
       try {
         await refreshCandidate();
-        if (!currentCandidate || currentCandidate.payment_status !== 'verified') {
-          throw new Error('Payment must be verified by Admin before starting the mock test.');
+        if (!currentCandidate) {
+          throw new Error('Please register or login with your mobile number first.');
         }
         let r = null;
         let lastErr = null;
         for (const act of ['start_exam', 'candidate_start_exam', 'begin_exam', 'exam_start', 'get_questions']) {
           try {
             r = await api(act, { candidate_id: currentCandidate.id, mobile: currentCandidate.mobile });
-            if (r && (r.questions || r.paper || r.attempt)) break;
+            if (r && (r.questions || r.paper || r.attempt)) {
+              // Server allowed exam start -> mark verified locally!
+              if (currentCandidate.payment_status !== 'verified') {
+                currentCandidate.payment_status = 'verified';
+                saveLocalCandidateProfile(currentCandidate);
+                updatePaymentUI(currentCandidate);
+              }
+              break;
+            }
           } catch (err) {
             lastErr = err;
             if (isNetworkErr(err?.message)) break;
           }
         }
-        if ((!r || !(r.questions || r.paper)) && sb) {
+        if ((!r || !(r.questions || r.paper)) && currentCandidate.payment_status === 'verified' && sb) {
           try {
             const { data: qData } = await sb.from('questions').select('*').order('id', { ascending: true });
             if (Array.isArray(qData) && qData.length > 0) r = { questions: qData, attempt: { id: 'att_' + Date.now() }, remaining_seconds: 3600 };
           } catch (_) {}
         }
-        if (!r || !(r.questions || r.paper)) throw new Error(lastErr ? lastErr.message : 'No active 70-question mock paper uploaded yet.');
+        if (!r || !(r.questions || r.paper)) {
+          throw new Error(lastErr ? lastErr.message : (currentCandidate.payment_status !== 'verified'
+            ? 'Payment must be verified by Admin before starting the mock test.'
+            : 'No active 70-question mock paper uploaded yet.'));
+        }
 
         attempt = r.attempt || { id: 'att_' + Date.now() };
         questions = r.questions || r.paper || [];
