@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ADRE Champions 2026 | The Knowledge Arena</title>
   <style>
-    /* =========================================================
-       ROYAL BLACK, GOLD & IVORY THEME (ORIGINAL)
-       ========================================================= */
     :root {
       --dark: #141414;
       --dark-card: #1d1d1d;
@@ -115,7 +112,6 @@
 
     .header-btn:hover { background: #2b271e; }
 
-    /* HERO WITH ASSAM BACKGROUND IMAGE SUPPORT */
     .hero-band {
       background:
         linear-gradient(90deg, rgba(16, 15, 12, 0.92) 0%, rgba(18, 17, 13, 0.72) 55%, rgba(16, 15, 12, 0.48) 100%),
@@ -155,7 +151,7 @@
       color: #d6d1c6;
       font-size: clamp(15px, 3vw, 17px);
       max-width: 540px;
-      margin: 18px 0 26px;
+      margin: 18px 0 10px;
       line-height: 1.5;
     }
 
@@ -191,16 +187,6 @@
       font-weight: 800;
       letter-spacing: .12em;
       opacity: .88;
-    }
-
-    .hero-foot-tag {
-      text-align: center;
-      color: var(--gold);
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: .14em;
-      margin-top: 18px;
-      text-transform: uppercase;
     }
 
     main {
@@ -731,50 +717,6 @@
       .hero-band { padding: 28px 18px 36px; }
     }
 
-    /* =========================================================
-       NEW AXOM EXAMNEST THEME (CATEGORY STRIP & EXPLORE RESOURCES)
-       ========================================================= */
-    .cat-strip {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 8px;
-      margin-top: 22px;
-    }
-
-    .cat-tile {
-      background: #171612;
-      border: 1px solid rgba(212, 169, 78, 0.5);
-      border-radius: 12px;
-      padding: 10px 4px;
-      text-align: center;
-      color: #f5ebd4;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      transition: transform .15s ease, background .15s ease;
-    }
-
-    .cat-tile:hover, .cat-tile.active {
-      background: #262217;
-      border-color: var(--gold);
-      transform: translateY(-2px);
-    }
-
-    .cat-tile svg {
-      width: 22px;
-      height: 22px;
-      color: #f5ebd4;
-    }
-
-    .cat-tile span {
-      font-size: 11px;
-      font-weight: 800;
-      line-height: 1.15;
-    }
-
     .resources-head {
       text-align: center;
       margin: 8px 0 18px;
@@ -874,17 +816,12 @@
       font-weight: 900;
       font-size: 12px;
     }
-
-    @media (max-width: 600px) {
-      .cat-strip { grid-template-columns: repeat(3, 1fr); }
-    }
   </style>
 </head>
 <body class="welcome-open">
 
   <div id="toastBar" class="hidden"></div>
 
-  <!-- STICKY HEADER -->
   <header>
     <div class="brand-wrap" onclick="showEntry()" title="Back to Home">
       <div class="brand-logo" aria-hidden="true">
@@ -910,7 +847,6 @@
     </div>
   </header>
 
-  <!-- WELCOME SCREEN -->
   <div id="welcomeScreen">
     <div class="welcome-card">
       <div class="welcome-logo-ring">
@@ -940,7 +876,6 @@
     }
   </script>
 
-  <!-- HERO SECTION -->
   <section id="entryHero" class="hero-band">
     <div class="hero-inner">
       <div class="eyebrow">THE KNOWLEDGE ARENA</div>
@@ -949,10 +884,8 @@
     </div>
   </section>
 
-  <!-- MAIN IVORY BODY -->
   <main>
     <div id="entryBody">
-      <!-- EXPLORE RESOURCES (WITH MY MARKS & ATTENDANCE) -->
       <div class="resources-head">
         <h2>EXPLORE RESOURCES</h2>
         <div class="resources-underline"></div>
@@ -1109,7 +1042,6 @@
 
             <button type="button" class="wide" id="createAccountBtn" onclick="registerCandidate()">Create Candidate Account</button>
 
-            <!-- Direct START MOCK TEST button right below Registration & Payment -->
             <button type="button" class="cta-hero-btn" id="homeStartExamBtn" onclick="startExamFromHome()" style="margin-top:12px;padding:15px 18px;">
               <span class="cta-hero-main" style="font-size:18px;">START MOCK TEST</span>
               <span class="cta-hero-sub">ENTER THE ARENA &nbsp;→</span>
@@ -1132,7 +1064,6 @@
       </div>
     </div>
 
-    <!-- CANDIDATE ARENA -->
     <div id="dashboardNav" class="hidden">
       <div id="pageNav">
         <button type="button" class="secondary" onclick="showEntry()">← Back to Home</button>
@@ -1221,7 +1152,6 @@
       </div>
     </section>
 
-    <!-- RESULT SHEET & REFERRALS -->
     <section class="grid" id="leaderboards" style="margin-top:18px">
       <div class="panel" style="grid-column:1 / -1;">
         <div class="rowitem" style="border-bottom:0;padding:0 0 6px;">
@@ -1252,7 +1182,6 @@
       </div>
     </section>
 
-    <!-- ADMIN CONTROL ROOM OVERLAY -->
     <section class="panel" id="admin">
       <button type="button" id="adminPageBack" class="secondary" onclick="closeAdminPage()">← Back to Arena</button>
 
@@ -1295,7 +1224,6 @@
           <div id="admincandidates"></div>
         </div>
 
-        <!-- RESTORED ORIGINAL PRIVATE DAILY ATTENDANCE SHEET -->
         <section class="panel" id="attendancePanel" style="margin:18px 0;border-color:#d8c49a;">
           <div class="rowitem" style="border-bottom:0;padding:4px 0;">
             <div>
@@ -1771,9 +1699,12 @@
         const payload = { full_name, name: full_name, mobile, phone: mobile, referred_by, referral_id: referred_by };
         let r = null;
         let lastErr = null;
+
         for (const act of regActions) {
-          try { r = await api(act, payload); if (r) break; }
-          catch (err) {
+          try {
+            r = await api(act, payload);
+            if (r) break;
+          } catch (err) {
             lastErr = err;
             if (isAlreadyRegisteredErr(err?.message)) {
               await performMobileLookup(mobile, 'regmsg');
@@ -1784,6 +1715,7 @@
             if (!isUnknownActionErr(err?.message)) throw err;
           }
         }
+
         if (!r && sb) {
           try {
             const { data: existing } = await sb.from('candidates').select('*').eq('mobile', mobile).maybeSingle();
@@ -1798,11 +1730,11 @@
             }
           } catch (_) {}
         }
+
         if (!r) {
           if (isNetworkErr(lastErr?.message)) {
             throw new Error('Network / Server connection failed. Please check your internet and try again.');
           }
-          // Safe local profile fallback so registration never shows "Unknown action"
           r = {
             candidate: {
               id: mobile,
@@ -1835,6 +1767,15 @@
             toast('Account loaded successfully!');
             return;
           } catch (_) {}
+        }
+        if (isUnknownActionErr(e?.message)) {
+          const fallbackCand = { id: mobile, full_name, mobile, payment_status: 'pending' };
+          currentCandidate = fallbackCand;
+          saveLocalCandidateProfile(fallbackCand);
+          updatePaymentUI(fallbackCand);
+          show('regmsg', `Account ready for ${full_name}! Status: Payment Pending.`);
+          toast('Account ready!');
+          return;
         }
         show('regmsg', e.message, true);
         toast(e.message, true);
@@ -2124,7 +2065,6 @@
           try {
             r = await api(act, { candidate_id: currentCandidate.id, mobile: currentCandidate.mobile });
             if (r && (r.questions || r.paper || r.attempt)) {
-              // Server allowed exam start -> mark verified locally!
               if (currentCandidate.payment_status !== 'verified') {
                 currentCandidate.payment_status = 'verified';
                 saveLocalCandidateProfile(currentCandidate);
@@ -2137,10 +2077,12 @@
             if (isNetworkErr(err?.message)) break;
           }
         }
-        if ((!r || !(r.questions || r.paper)) && currentCandidate.payment_status === 'verified' && sb) {
+        if ((!r || !(r.questions || r.paper)) && sb) {
           try {
             const { data: qData } = await sb.from('questions').select('*').order('id', { ascending: true });
-            if (Array.isArray(qData) && qData.length > 0) r = { questions: qData, attempt: { id: 'att_' + Date.now() }, remaining_seconds: 3600 };
+            if (Array.isArray(qData) && qData.length > 0) {
+              r = { questions: qData, attempt: { id: 'att_' + Date.now() }, remaining_seconds: 3600 };
+            }
           } catch (_) {}
         }
         if (!r || !(r.questions || r.paper)) {
