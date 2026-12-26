@@ -2420,8 +2420,9 @@
 
     async function uploadPaper() {
       try {
-        const parsed = JSON.parse($('paperjson').value.trim());
-        if (!Array.isArray(parsed) || !parsed.length) throw new Error('Please paste a valid JSON array.');
+        const rawParsed = JSON.parse($('paperjson').value.trim());
+        if (!Array.isArray(rawParsed) || !rawParsed.length) throw new Error('Please paste a valid JSON array.');
+        const parsed = rawParsed.map((q, idx) => ({ ...q, question_no: q.question_no ?? (idx + 1) }));
         let uploaded = false;
         let lastErr = null;
         for (const act of ['admin_upload_paper', 'upload_paper', 'admin_replace_questions', 'replace_questions']) {
