@@ -2436,8 +2436,7 @@
           }
         }
         if (!uploaded && sb) {
-          await sb.from('questions').delete().neq('id', 0);
-          const { error } = await sb.from('questions').insert(parsed);
+          const { error } = await sb.from('questions').upsert(parsed, { onConflict: 'question_no' });
           if (error) throw error;
           uploaded = true;
         }
