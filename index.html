@@ -2422,10 +2422,28 @@
       try {
         const parsed = JSON.parse($('paperjson').value.trim());
         if (!Array.isArray(parsed) || !parsed.length) throw new Error('Please paste a valid JSON array.');
-        await apiAdmin('admin_upload_paper', { questions: parsed });
+        let uploaded = false;
+        let lastErr = null;
+        for (const act of ['admin_upload_paper', 'upload_paper', 'admin_replace_questions', 'replace_questions']) {
+          try {
+            await apiAdmin(act, { questions: parsed });
+            uploaded = true;
+            break;
+          } catch (err) {
+            lastErr = err;
+            if (!isUnknownActionErr(err?.message)) throw err;
+          }
+        }
+        if (!uploaded && sb) {
+          await sb.from('questions').delete().neq('id', 0);
+          const { error } = await sb.from('questions').insert(parsed);
+          if (error) throw error;
+          uploaded = true;
+        }
+        if (!uploaded) throw lastErr || new Error('Upload failed.');
         show('adminmsg', `Uploaded ${parsed.length} questions successfully.`);
         toast('Paper uploaded!');
-      } catch (e) { show('adminmsg', e.message, true); }
+      } catch (e) { show('adminmsg', e.message, true); toast(e.message, true); }
     }
 
     async function adminLogout() {
